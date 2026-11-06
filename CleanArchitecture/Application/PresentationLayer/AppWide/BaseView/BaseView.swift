@@ -305,10 +305,11 @@ private struct AlertData: Identifiable {
 
 
 // MARK: - Show Overlay view
+// MARK: - Show Overlay view for UIstate
 extension BaseView {
     var isLoading: Binding<Bool> {
         Binding(
-            get: { state == .loading},
+            get: { state.shouldShowOverlay},
             set: { _ in }
         )
     }

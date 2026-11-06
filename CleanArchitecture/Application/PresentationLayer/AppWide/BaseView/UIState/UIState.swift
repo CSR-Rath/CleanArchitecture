@@ -38,7 +38,7 @@ enum UIState: Equatable {
     }
 }
 
-// MARK: - Convenience
+//// MARK: - Convenience
 extension UIState {
     /// Build a failed state straight from any Error.
     static func failed(_ error: Error) -> UIState {
@@ -49,6 +49,29 @@ extension UIState {
         .failedAction(message: error.userMessage, leftBtn: leftBtn, rightBtn: rightBtn)
     }
 }
+
+
+extension UIState {
+
+    var isShimmer: Bool {
+        if case .shimmerLoading = self {
+            return true
+        }
+        return false
+    }
+
+    var shouldShowOverlay: Bool {
+        switch self {
+        case .loading, .info, .failed, .failedAction:
+            return true
+        default:
+            return false
+        }
+    }
+}
+
+
+
 
 // MARK: - Button Info Model
 struct ButtonInfo: Equatable {

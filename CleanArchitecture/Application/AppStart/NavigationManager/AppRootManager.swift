@@ -1,5 +1,5 @@
 //
-//  AppRoot.swift
+//  AppRootManager.swift
 //  CleanArchitecture
 //
 //  Created by Sophearath.chhan on 10/26/26.
@@ -8,19 +8,16 @@
 import SwiftUI
 import Combine
 
-enum AppRoot: String {
-    case splash
-    case login
-    case main
-}
-
 @MainActor
-final class AppState: ObservableObject {
+final class AppRootManager: ObservableObject {
+    
+    static let shared = AppRootManager()
+    
     private let rootKey = "app_root"
 
     @Published private(set) var root: AppRoot
 
-    init() {
+   private init() {
         let savedRoot = UserDefaults.standard.string(forKey: rootKey)
         root = savedRoot.flatMap(AppRoot.init(rawValue:)) ?? .splash
     }
@@ -34,4 +31,11 @@ final class AppState: ObservableObject {
 
         UserDefaults.standard.set(newRoot.rawValue, forKey: rootKey)
     }
+}
+
+
+enum AppRoot: String {
+    case splash
+    case login
+    case main
 }

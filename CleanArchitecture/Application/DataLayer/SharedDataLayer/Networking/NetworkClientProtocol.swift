@@ -29,7 +29,6 @@ final class NetworkClient: NetworkClientProtocol {
                 debugLog("❌ Invalid response type for: \(urlRequest.url?.absoluteString ?? "")")
                 throw NetworkError.invalidResponse
             }
-
             LoggingAPIManager.logResponse(httpResponse, data: data)
 
             guard (200...299).contains(httpResponse.statusCode) else {

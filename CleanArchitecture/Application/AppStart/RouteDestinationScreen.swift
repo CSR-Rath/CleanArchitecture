@@ -8,14 +8,15 @@
 import SwiftUI
 
 @MainActor
-struct AppCoordinatorView: View {
+struct RouteDestinationScreen: View {
     
-    @StateObject private var appState = AppState()
-    @StateObject private var navigation = NavigationManager()
+    @StateObject private var appRootManager = AppRootManager.shared
+    @StateObject private var navigationManager = NavigationManager.shared
+    
 
     var body: some View {
         Group {
-            switch appState.root {
+            switch appRootManager.root {
             case .splash:
                 splashView
 
@@ -26,7 +27,7 @@ struct AppCoordinatorView: View {
                 mainView
             }
         }
-        .animation(.easeInOut, value: appState.root)
+        .animation(.easeInOut, value: appRootManager.root)
     }
 
     private var splashView: some View {
@@ -39,7 +40,7 @@ struct AppCoordinatorView: View {
                 .font(.largeTitle.bold())
 
             Button("Get Started") {
-                appState.setRoot(.login)
+                appRootManager.setRoot(.login)
             }
             .buttonStyle(.borderedProminent)
         }
@@ -53,40 +54,40 @@ struct AppCoordinatorView: View {
             Text("Welcome back!")
 
             Button("Login Successfully") {
-                navigation.popToRoot()
-                appState.setRoot(.main)
+                navigationManager.popToRoot()
+                appRootManager.setRoot(.main)
             }
             .buttonStyle(.borderedProminent)
         }
     }
 
     private var mainView: some View {
-        NavigationStack(path: $navigation.path) {
+        NavigationStack(path: $navigationManager.path) {
             VStack(spacing: 16) {
                 Text("Home Screen")
                     .font(.largeTitle.bold())
 
                 Button("Open Profile") {
-                    navigation.push(.profile(userID: "123"))
+                    navigationManager.push(.profile(userID: "123"))
                 }
 
                 Button("Open Orders") {
-                    navigation.push(.orders)
+                    navigationManager.push(.orders)
                 }
 
                 Button("Open Settings") {
-                    navigation.push(.settings)
+                    navigationManager.push(.settings)
                 }
 
                 Button("Open Detail") {
-                    navigation.push(.detail(id: 1001))
+                    navigationManager.push(.detail(id: 1001))
                 }
 
                 Divider()
 
                 Button("Logout") {
-                    navigation.popToRoot()
-                    appState.setRoot(.login)
+                    navigationManager.popToRoot()
+                    appRootManager.setRoot(.login)
                 }
                 .foregroundStyle(.red)
             }
@@ -102,16 +103,16 @@ struct AppCoordinatorView: View {
     private func destination(for route: AppRoute) -> some View {
         switch route {
         case .detail(let id):
-            DetailView(title: "Detail \(id)", navigation: navigation)
+            DetailView(title: "Detail \(id)", navigation: navigationManager)
 
         case .profile(let userID):
-            DetailView(title: "Profile \(userID)", navigation: navigation)
+            DetailView(title: "Profile \(userID)", navigation: navigationManager)
 
         case .orders:
-            DetailView(title: "Orders", navigation: navigation)
+            DetailView(title: "Orders", navigation: navigationManager)
 
         case .settings:
-            DetailView(title: "Settings", navigation: navigation)
+            DetailView(title: "Settings", navigation: navigationManager)
         case .tabBar:
             TabViewScreen()
         }
