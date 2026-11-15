@@ -93,14 +93,14 @@ struct RouteDestinationScreen: View {
             }
             .buttonStyle(.bordered)
             .navigationTitle("Home")
-            .navigationDestination(for: AppRoute.self) { route in
+            .navigationDestination(for: AppRouteScreen.self) { route in
                 destination(for: route)
             }
         }
     }
 
     @ViewBuilder
-    private func destination(for route: AppRoute) -> some View {
+    private func destination(for route: AppRouteScreen) -> some View {
         switch route {
         case .detail(let id):
             DetailView(title: "Detail \(id)", navigation: navigationManager)
