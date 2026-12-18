@@ -2,7 +2,11 @@
 final class TodosDIContainer {
     private let repository: TodoRepositoryProtocol
 
-    init(repository: TodoRepositoryProtocol = TodoRepositoryImpl()) {
+    init() {
+        self.repository = TodoRepositoryImpl()
+    }
+
+    init(repository: TodoRepositoryProtocol) {
         self.repository = repository
     }
 
