@@ -22,11 +22,24 @@ struct HomeScreen: View {
             case .loading, .shimmerLoading:
                 ProgressView("Loading Feed...")
                     .accessibilityIdentifier("home_loading_view")
-            case .failed(let message), .failedAction(let message, _, _):
-                errorView(message)
-            case .info(let message, _, _):
-                Text(message)
-                    .padding()
+            case .failed(let message):
+                UIStateMessageView(
+                    message: message,
+                    leftButton: nil,
+                    rightButton: ButtonInfo(title: "Retry") {
+                        Task {
+                            await viewModel.loadFeed()
+                        }
+                    },
+                    rightButtonAccessibilityIdentifier: "home_retry_button"
+                )
+            case .failedAction(let message, let leftButton, let rightButton),
+                 .info(let message, let leftButton, let rightButton):
+                UIStateMessageView(
+                    message: message,
+                    leftButton: leftButton,
+                    rightButton: rightButton
+                )
             }
         }
         .navigationTitle("Feed")
@@ -60,19 +73,4 @@ struct HomeScreen: View {
         }
     }
 
-    private func errorView(_ message: String) -> some View {
-        VStack(spacing: 12) {
-            Text(message)
-                .foregroundStyle(.red)
-                .multilineTextAlignment(.center)
-            Button("Retry") {
-                Task {
-                    await viewModel.loadFeed()
-                }
-            }
-            .buttonStyle(.borderedProminent)
-            .accessibilityIdentifier("home_retry_button")
-        }
-        .padding()
-    }
 }
