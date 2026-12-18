@@ -42,16 +42,18 @@ extension UIState {
 }
 
 // MARK: - Button Info Model
-struct ButtonInfo: Equatable {
+struct ButtonInfo: Equatable, Identifiable {
+    let id: UUID
     let title: String
     let action: (() -> Void)?
 
-    init(title: String, action: (() -> Void)? = nil) {
+    init(id: UUID = UUID(), title: String, action: (() -> Void)? = nil) {
+        self.id = id
         self.title = title
         self.action = action
     }
 
     static func == (lhs: ButtonInfo, rhs: ButtonInfo) -> Bool {
-        lhs.title == rhs.title
+        lhs.id == rhs.id && lhs.title == rhs.title
     }
 }

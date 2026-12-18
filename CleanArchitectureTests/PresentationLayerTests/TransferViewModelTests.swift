@@ -24,9 +24,11 @@ final class TransferViewModelTests: XCTestCase {
 
         confirmButton.action?()
 
-        XCTAssertEqual(
-            viewModel.state,
-            .info(message: "Demo only. No money was moved.", rightBtn: ButtonInfo(title: "Done"))
-        )
+        guard case .info(let message, _, let doneButton) = viewModel.state else {
+            XCTFail("Expected a demo-only confirmation")
+            return
+        }
+        XCTAssertEqual(message, "Demo only. No money was moved.")
+        XCTAssertEqual(doneButton.title, "Done")
     }
 }
