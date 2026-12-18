@@ -13,15 +13,30 @@ final class MappersTests: XCTestCase {
         let dto = FeedItemDTO(id: 1, userId: 1, title: "Title", body: "Body")
         let entity = FeedMapper.mapToDomain(dto)
 
-        XCTAssertNotNil(entity)
-        XCTAssertEqual(entity?.id, 1)
-        XCTAssertEqual(entity?.title, "Title")
+        XCTAssertEqual(entity.id, 1)
+        XCTAssertEqual(entity.userId, 1)
+        XCTAssertEqual(entity.title, "Title")
+        XCTAssertEqual(entity.body, "Body")
     }
 
-    func testFeedMapperWithMissingIdReturnsNil() {
-        let dto = FeedItemDTO(id: nil, userId: 1, title: "Title", body: "Body")
-        let entity = FeedMapper.mapToDomain(dto)
+    func testFeedDTORejectsMissingRequiredFields() {
+        let json = Data(#"{"id":1,"userId":1,"title":"Title"}"#.utf8)
 
-        XCTAssertNil(entity)
+        XCTAssertThrowsError(try JSONDecoder().decode(FeedItemDTO.self, from: json))
+    }
+
+    func testUserMapperWithValidDTO() {
+        let dto = UserDTO(id: 1, name: "Test User", email: "test@example.com")
+        let entity = UserMapper.mapToDomain(dto)
+
+        XCTAssertEqual(entity.id, 1)
+        XCTAssertEqual(entity.name, "Test User")
+        XCTAssertEqual(entity.email, "test@example.com")
+    }
+
+    func testUserDTORejectsMissingRequiredFields() {
+        let json = Data(#"{"id":1,"name":"Test User"}"#.utf8)
+
+        XCTAssertThrowsError(try JSONDecoder().decode(UserDTO.self, from: json))
     }
 }

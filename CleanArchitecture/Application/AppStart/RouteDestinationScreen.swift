@@ -12,6 +12,7 @@ struct RouteDestinationScreen: View {
     
     @StateObject private var appRootManager = AppRootManager.shared
     @StateObject private var navigationManager = NavigationManager.shared
+    @AppStorage("appearance.darkMode") private var isDarkModeEnabled = false
     
 
     var body: some View {
@@ -28,6 +29,7 @@ struct RouteDestinationScreen: View {
             }
         }
         .animation(.easeInOut, value: appRootManager.root)
+        .preferredColorScheme(isDarkModeEnabled ? .dark : nil)
     }
 
     private var splashView: some View {
@@ -36,7 +38,7 @@ struct RouteDestinationScreen: View {
                 .font(.system(size: 55))
                 .foregroundStyle(.blue)
 
-            Text("My Banking App")
+            Text("Banking App Demo")
                 .font(.largeTitle.bold())
 
             Button("Get Started") {
@@ -51,9 +53,10 @@ struct RouteDestinationScreen: View {
             Text("Login")
                 .font(.largeTitle.bold())
 
-            Text("Welcome back!")
+            Text("Authentication is not connected. Continue in demo mode.")
+                .multilineTextAlignment(.center)
 
-            Button("Login Successfully") {
+            Button("Continue in demo mode") {
                 navigationManager.popToRoot()
                 appRootManager.setRoot(.main)
             }
@@ -79,14 +82,22 @@ struct RouteDestinationScreen: View {
                 Button("Open Orders") {
                     navigationManager.push(.orders)
                 }
+                .accessibilityIdentifier("open_orders")
 
                 Button("Open Settings") {
                     navigationManager.push(.settings)
                 }
+                .accessibilityIdentifier("open_settings")
 
                 Button("Open Detail") {
                     navigationManager.push(.detail(id: 1001))
                 }
+                .accessibilityIdentifier("open_detail")
+
+                Button("Open Transfer Demo") {
+                    navigationManager.push(.transferDemo)
+                }
+                .accessibilityIdentifier("open_transfer_demo")
 
                 Divider()
 
@@ -108,25 +119,25 @@ struct RouteDestinationScreen: View {
     private func destination(for route: AppRouteScreen) -> some View {
         switch route {
         case .detail(let id):
-            TransferScreen()
-//            DetailView(title: "Detail \(id)", navigation: navigationManager)
+            DetailView(title: "Detail \(id)", navigation: navigationManager)
 
         case .profile(let userID):
             ProfileScreen(
-                viewModel: ProfileDIContainer().makeProfileVM(),
+                viewModel: ProfileDIContainer().makeProfileViewModel(),
                 userID: userID
             )
-//            DetailView(title: "Profile \(userID)", navigation: navigationManager)
 
         case .orders:
-            TransferScreen()
-//            DetailView(title: "Orders", navigation: navigationManager)
+            OrdersScreen()
 
         case .settings:
-            TransferScreen()
-//            DetailView(title: "Settings", navigation: navigationManager)
+            SettingsScreen()
+
         case .tabBar:
             TabViewScreen()
+
+        case .transferDemo:
+            TransferScreen()
         }
     }
 }

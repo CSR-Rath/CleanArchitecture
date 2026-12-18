@@ -1,5 +1,5 @@
 //
-//  TabViewScrren.swift
+//  TabViewScreen.swift
 //  CleanArchitecture
 //
 //  Created by Sophearath.chhan on 10/7/26.
@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+@MainActor
 struct TabViewScreen: View {
     
     @StateObject private var profileVM: ProfileViewModel
@@ -14,10 +15,10 @@ struct TabViewScreen: View {
     
     init() {
         _profileVM = StateObject(
-            wrappedValue: ProfileDIContainer().makeProfileVM()
+            wrappedValue: ProfileDIContainer().makeProfileViewModel()
         )
         _homeVM = StateObject(
-            wrappedValue: HomeDIContainer().makeHomeVM()
+            wrappedValue: HomeDIContainer().makeHomeViewModel()
         )
     }
     

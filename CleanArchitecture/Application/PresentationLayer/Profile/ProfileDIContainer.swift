@@ -5,14 +5,16 @@
 //  Created by Sophearath.chhan on 9/18/26.
 //
 
-import SwiftUI
-
+@MainActor
 final class ProfileDIContainer {
+    private let repository: UserRepositoryProtocol
 
-    func makeProfileVM() -> ProfileViewModel {
-        let repository = UserRepositoryImpl()
+    init(repository: UserRepositoryProtocol = UserRepositoryImpl()) {
+        self.repository = repository
+    }
+
+    func makeProfileViewModel() -> ProfileViewModel {
         let useCase = GetUserProfileUseCase(repository: repository)
-        let viewModel = ProfileViewModel(getUserProfileUseCase: useCase)
-        return  viewModel
+        return ProfileViewModel(getUserProfileUseCase: useCase)
     }
 }

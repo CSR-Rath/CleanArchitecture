@@ -7,9 +7,9 @@
 
 import Foundation
 
-struct FeedItemDTO: Codable {
-    let id: Int?
-    let userId: Int?
-    let title: String?
-    let body: String?
+struct FeedItemDTO: Decodable {
+    let id: Int
+    let userId: Int
+    let title: String
+    let body: String
 }

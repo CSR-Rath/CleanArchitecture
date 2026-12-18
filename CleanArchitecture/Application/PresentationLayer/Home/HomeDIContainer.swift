@@ -5,14 +5,16 @@
 //  Created by Sophearath.chhan on 9/18/26.
 //
 
-import SwiftUI
-
+@MainActor
 final class HomeDIContainer {
+    private let repository: FeedRepositoryProtocol
+
+    init(repository: FeedRepositoryProtocol = FeedRepositoryImpl()) {
+        self.repository = repository
+    }
     
-    func makeHomeVM() -> HomeViewModel {
-        let repository = FeedRepositoryImpl()
+    func makeHomeViewModel() -> HomeViewModel {
         let useCase = GetFeedUseCase(repository: repository)
-        let viewModel = HomeViewModel(getFeedUseCase: useCase)
-        return viewModel
+        return HomeViewModel(getFeedUseCase: useCase)
     }
 }

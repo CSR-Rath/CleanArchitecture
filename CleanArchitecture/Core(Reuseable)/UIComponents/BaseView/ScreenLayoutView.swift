@@ -100,16 +100,10 @@ final class TransferViewModel: ObservableObject {
     
     @Published var state: UIState = .idle
     @Published var amount: String = ""
-    @Published var recipientName: String = "Sokha Chan"
-    
-    func loadInitialData() async {
-        state = .shimmerLoading
-        try? await Task.sleep(nanoseconds: 1_200_000_000) // Simulate API fetch
-        state = .idle
-    }
+    let recipientName = "Demo Recipient"
     
     func submitTransfer() {
-        guard let value = Double(amount), value > 0 else {
+        guard let value = Double(amount), value.isFinite, value > 0 else {
             state = .failed(message: "Please enter a valid transfer amount.")
             return
         }
@@ -118,21 +112,15 @@ final class TransferViewModel: ObservableObject {
             message: "Send $\(String(format: "%.2f", value)) to \(recipientName)?",
             leftBtn: ButtonInfo(title: "Cancel"),
             rightBtn: ButtonInfo(title: "Confirm") { [weak self] in
-                Task { await self?.executeTransfer() }
+                self?.confirmDemoTransfer()
             }
         )
     }
     
-    private func executeTransfer() async {
-        state = .loading
-        try? await Task.sleep(nanoseconds: 1_500_000_000) // Simulate network call
-        
-        state = .failedAction(
-            message: "Network timeout. Would you like to retry?",
-            leftBtn: ButtonInfo(title: "Close"),
-            rightBtn: ButtonInfo(title: "Retry") { [weak self] in
-                Task { await self?.executeTransfer() }
-            }
+    private func confirmDemoTransfer() {
+        state = .info(
+            message: "Demo only. No money was moved.",
+            rightBtn: ButtonInfo(title: "Done")
         )
     }
 }
@@ -140,21 +128,21 @@ final class TransferViewModel: ObservableObject {
 
 import SwiftUI
 
+@MainActor
 struct TransferScreen: View {
     
     @StateObject private var viewModel = TransferViewModel()
-    @Environment(\.dismiss) private var dismiss
     
     var body: some View {
-        BaseView(title: "Transfer", state: $viewModel.state) {
+        BaseView(title: "Transfer Demo", state: $viewModel.state) {
             ScreenLayoutView(
                 header: {
                     HStack {
-                        Text("Recipient: \(viewModel.recipientName)")
+                        Text("Demo recipient: \(viewModel.recipientName)")
                             .font(.subheadline)
                             .foregroundColor(.secondary)
                         Spacer()
-                        Text("Verified")
+                        Text("Demo")
                             .font(.caption.bold())
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)
@@ -168,20 +156,24 @@ struct TransferScreen: View {
                 },
                 content: {
                     VStack(alignment: .leading, spacing: 16) {
+                        Text("Demo only - no money will be moved.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+
                         Text("Amount (USD)")
                             .font(.headline)
                         
                         TextField("0.00", text: $viewModel.amount)
                             .keyboardType(.decimalPad)
+                            .accessibilityIdentifier("transfer_amount_field")
                             .font(.system(size: 32, weight: .bold))
                             .padding()
                             .background(Color(.systemGray6))
                             .cornerRadius(12)
                     }
                     .padding(.top, 16)
-                    // Shimmer placeholder controlled directly by state.isShimmer
                     .redacted(reason: viewModel.state.isShimmer ? .placeholder : [])
-                    .background(Color.white)
+                    .background(Color(.systemBackground))
                 },
                 footer: {
                     Button {
@@ -195,14 +187,11 @@ struct TransferScreen: View {
                             .background(Color.blue)
                             .cornerRadius(12)
                     }
+                    .accessibilityIdentifier("transfer_continue_button")
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
-//                    .background(Color.white)
                 }
             )
-            .task {
-                await viewModel.loadInitialData()
-            }
         }
     }
 }

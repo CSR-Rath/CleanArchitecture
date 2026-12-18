@@ -8,13 +8,11 @@
 import Foundation
 
 enum UserMapper {
-    static func mapToDomain(_ dto: UserDTO) -> User? {
-        guard let id = dto.id else { return nil }
-
+    static func mapToDomain(_ dto: UserDTO) -> User {
         return User(
-            id: id,
-            name: dto.name ?? "Anonymous",
-            email: dto.email ?? ""
+            id: dto.id,
+            name: dto.name,
+            email: dto.email
         )
     }
 }

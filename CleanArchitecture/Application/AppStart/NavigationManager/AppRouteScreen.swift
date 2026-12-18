@@ -13,4 +13,5 @@ enum AppRouteScreen: Hashable {
     case orders
     case settings
     case tabBar
+    case transferDemo
 }

@@ -17,10 +17,6 @@ final class UserRepositoryImpl: UserRepositoryProtocol {
     func getUser(id: Int) async throws -> User {
         let request = try BuildRequest.makeRequest(path: .users(id: "\(id)"))
         let dto: UserDTO = try await networkClient.request(request)
-
-        guard let user = UserMapper.mapToDomain(dto) else {
-            throw NetworkError.decodingError(detail: "Failed to map UserDTO to User")
-        }
-        return user
+        return UserMapper.mapToDomain(dto)
     }
 }

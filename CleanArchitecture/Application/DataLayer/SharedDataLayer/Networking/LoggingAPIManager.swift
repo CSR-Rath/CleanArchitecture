@@ -19,7 +19,7 @@ enum LoggingAPIManager {
     static func logRequest(_ request: URLRequest) {
         #if DEBUG
         let method = request.httpMethod ?? "UNKNOWN"
-        let url = request.url?.absoluteString ?? "Invalid URL"
+        let url = sanitizedURL(request.url)
 
         var lines: [String] = ["🚀 [REQUEST] \(method) -> \(url)"]
 
@@ -27,11 +27,11 @@ enum LoggingAPIManager {
             lines.append("   Headers: \(sanitizeHeaders(headers))")
         }
 
-        if let body = request.httpBody, !body.isEmpty, let formattedBody = prettyPrintJSON(body) {
-            lines.append("   Body:\n\(formattedBody)")
+        if let body = request.httpBody, !body.isEmpty {
+            lines.append("   Body: <redacted, \(body.count) bytes>")
         }
 
-        logger.debug("\(lines.joined(separator: "\n"), privacy: .public)")
+        logger.debug("\(lines.joined(separator: "\n"), privacy: .private)")
         #endif
     }
 
@@ -43,7 +43,7 @@ enum LoggingAPIManager {
         }
 
         let statusCode = httpResponse.statusCode
-        let url = httpResponse.url?.absoluteString ?? "Invalid URL"
+        let url = sanitizedURL(httpResponse.url)
         let symbol = (200...299).contains(statusCode) ? "📥" : "⚠️"
 
         var lines: [String] = ["\(symbol) [RESPONSE \(statusCode)] <- \(url)"]
@@ -52,16 +52,12 @@ enum LoggingAPIManager {
             lines.append("   Headers: \(sanitizeHeaders(headers))")
         }
 
-        if let data, !data.isEmpty, let formattedJSON = prettyPrintJSON(data) {
-            lines.append("   Response Body:\n\(formattedJSON)")
-        } else {
-            lines.append("   Response Body: <empty>")
-        }
+        lines.append("   Response Body: <redacted, \(data?.count ?? 0) bytes>")
 
         if (200...299).contains(statusCode) {
-            logger.debug("\(lines.joined(separator: "\n"), privacy: .public)")
+            logger.debug("\(lines.joined(separator: "\n"), privacy: .private)")
         } else {
-            logger.error("\(lines.joined(separator: "\n"), privacy: .public)")
+            logger.error("\(lines.joined(separator: "\n"), privacy: .private)")
         }
         #endif
     }
@@ -69,7 +65,7 @@ enum LoggingAPIManager {
     static func logError(_ error: Error, for request: URLRequest? = nil) {
         #if DEBUG
         let method = request?.httpMethod ?? ""
-        let url = request?.url?.absoluteString ?? ""
+        let url = request.map { sanitizedURL($0.url) } ?? ""
         let target = [method, url].filter { !$0.isEmpty }.joined(separator: " ")
 
         var lines: [String] = ["❌ [ERROR] \(target.isEmpty ? "" : "\(target) -> ")\(error.localizedDescription)"]
@@ -78,21 +74,25 @@ enum LoggingAPIManager {
             lines.append("   Decoding Detail: \(describeDecodingError(decodingError))")
         }
 
-        logger.error("\(lines.joined(separator: "\n"), privacy: .public)")
+        logger.error("\(lines.joined(separator: "\n"), privacy: .private)")
         #endif
     }
 
     // MARK: - Private Helpers
 
-    private static func prettyPrintJSON(_ data: Data) -> String? {
+    private static func sanitizedURL(_ url: URL?) -> String {
         guard
-            let jsonObject = try? JSONSerialization.jsonObject(with: data, options: []),
-            let prettyData = try? JSONSerialization.data(withJSONObject: jsonObject, options: [.prettyPrinted, .sortedKeys]),
-            let prettyString = String(data: prettyData, encoding: .utf8)
+            let url,
+            var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
         else {
-            return String(data: data, encoding: .utf8) ?? "<Binary Data: \(data.count) bytes>"
+            return "Invalid URL"
         }
-        return prettyString
+
+        components.user = nil
+        components.password = nil
+        components.query = nil
+        components.fragment = nil
+        return components.string ?? "Invalid URL"
     }
 
     /// Redacts sensitive headers to avoid leaking credentials in debug logs.
