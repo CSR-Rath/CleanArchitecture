@@ -9,3 +9,4 @@ import Foundation
 
 typealias Parameters = [String: Any]
 typealias QueryParameters = [String: String]
+typealias HTTPHeaders = [String: String]

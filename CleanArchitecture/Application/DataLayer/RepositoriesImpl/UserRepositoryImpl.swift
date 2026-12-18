@@ -8,28 +8,19 @@
 import Foundation
 
 final class UserRepositoryImpl: UserRepositoryProtocol {
-    private let remoteDataSource: UserRemoteDataSourceProtocol
-    private let localDataSource: UserLocalDataSourceProtocol
+    private let networkClient: NetworkClientProtocol
 
-    init(
-        remoteDataSource: UserRemoteDataSourceProtocol,
-        localDataSource: UserLocalDataSourceProtocol
-    ) {
-        self.remoteDataSource = remoteDataSource
-        self.localDataSource = localDataSource
+    init(networkClient: NetworkClientProtocol = NetworkClient()) {
+        self.networkClient = networkClient
     }
 
     func getUser(id: Int) async throws -> User {
-        do {
-            let dto = try await remoteDataSource.fetchUser(id: id)
-            try? localDataSource.saveUser(dto)
-            return UserMapper.mapToDomain(dto) ?? User(id: 1, name: "", email: "")
-        } catch {
-            if let cachedDTO = try? localDataSource.getCachedUser(id: id),
-               let cachedUser = UserMapper.mapToDomain(cachedDTO) {
-                return cachedUser
-            }
-            throw error
+        let request = try BuildRequest.makeRequest(path: .users(id: "\(id)"))
+        let dto: UserDTO = try await networkClient.request(request)
+
+        guard let user = UserMapper.mapToDomain(dto) else {
+            throw NetworkError.decodingError(detail: "Failed to map UserDTO to User")
         }
+        return user
     }
 }

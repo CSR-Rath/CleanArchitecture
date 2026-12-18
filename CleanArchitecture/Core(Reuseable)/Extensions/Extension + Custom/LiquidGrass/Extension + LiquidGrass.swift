@@ -94,7 +94,7 @@ struct LiquidGrassDemo: View {
 
 #Preview {
     ZStack{
-        Color.appBackground.ignoresSafeArea()
+        Color.gray.ignoresSafeArea()
         VStack{
             LiquidGrassDemo()
                 

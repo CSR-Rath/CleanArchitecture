@@ -8,12 +8,12 @@
 import SwiftUI
 
 struct ProfileScreen: View {
-    @StateObject private var viewModel: ProfileViewModel
+    @ObservedObject private var viewModel: ProfileViewModel
     
     @State var isShowSheet: Bool = false
     
     init(viewModel: ProfileViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        self.viewModel = viewModel
     }
     
     var body: some View {

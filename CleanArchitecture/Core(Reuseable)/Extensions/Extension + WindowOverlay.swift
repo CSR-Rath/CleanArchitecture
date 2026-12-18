@@ -15,17 +15,25 @@ struct WindowOverlayModifier<Overlay: View>: ViewModifier {
     
     func body(content: Content) -> some View {
         content
+            .onAppear {
+                if isPresented {
+                    updateOverlay(show: true)
+                }
+            }
             .onChange(of: isPresented) { show in
                 updateOverlay(show: show)
             }
             .onDisappear {
-                removeOverlay()
+                removeOverlay(animated: false)
             }
     }
     
     private func updateOverlay(show: Bool) {
         if show {
-            guard hostingController == nil else { return }
+            if let existing = hostingController {
+                existing.rootView = overlay()
+                return
+            }
             guard let window = getKeyWindow() else { return }
             
             let controller = UIHostingController(rootView: overlay())
@@ -41,24 +49,31 @@ struct WindowOverlayModifier<Overlay: View>: ViewModifier {
                 controller.view.alpha = 1
             }
         } else {
-            removeOverlay()
+            removeOverlay(animated: true)
         }
     }
     
-    private func removeOverlay() {
+    private func removeOverlay(animated: Bool) {
         guard let controller = hostingController else { return }
-        UIView.animate(withDuration: 0.2) {
-            controller.view.alpha = 0
-        } completion: { _ in
+        // Clear reference immediately so rapid re-triggers aren't blocked
+        self.hostingController = nil
+        
+        if animated {
+            UIView.animate(withDuration: 0.2) {
+                controller.view.alpha = 0
+            } completion: { _ in
+                controller.view.removeFromSuperview()
+            }
+        } else {
             controller.view.removeFromSuperview()
-            self.hostingController = nil
         }
     }
     
     private func getKeyWindow() -> UIWindow? {
         UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
-            .flatMap { $0.windows }
+            .first { $0.activationState == .foregroundActive }?
+            .windows
             .first { $0.isKeyWindow }
     }
 }
@@ -68,6 +83,6 @@ extension View {
         isPresented: Binding<Bool>,
         @ViewBuilder content: @escaping () -> Content
     ) -> some View {
-        self.modifier(WindowOverlayModifier(isPresented: isPresented, overlay: content))
+        modifier(WindowOverlayModifier(isPresented: isPresented, overlay: content))
     }
 }

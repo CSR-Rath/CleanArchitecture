@@ -13,7 +13,7 @@ struct LiquidBackground<NormalBackground: View>: View {
     
     let cornerRadius: CGFloat
     let normalBackground: NormalBackground
-    var isGlassTheme: Bool = false
+    var isGlassTheme: Bool = true
     
     private let lineWidth: CGFloat = 1
     

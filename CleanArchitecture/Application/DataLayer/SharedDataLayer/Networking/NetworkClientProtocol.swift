@@ -7,56 +7,64 @@
 
 import Foundation
 
-protocol NetworkClientProtocol {
+struct EmptyResponse: Decodable, Equatable {}
+
+protocol NetworkClientProtocol: Sendable {
     func request<T: Decodable>(_ urlRequest: URLRequest) async throws -> T
 }
 
 final class NetworkClient: NetworkClientProtocol {
     private let session: URLSession
+    private let decoder: JSONDecoder
 
-    init(session: URLSession = .shared) {
+    init(
+        session: URLSession = NetworkClient.makeDefaultSession(),
+        decoder: JSONDecoder = NetworkClient.makeDefaultDecoder()
+    ) {
         self.session = session
+        self.decoder = decoder
     }
 
     func request<T: Decodable>(_ urlRequest: URLRequest) async throws -> T {
-
         LoggingAPIManager.logRequest(urlRequest)
 
         do {
             let (data, response) = try await session.data(for: urlRequest)
 
             guard let httpResponse = response as? HTTPURLResponse else {
-                debugLog("❌ Invalid response type for: \(urlRequest.url?.absoluteString ?? "")")
                 throw NetworkError.invalidResponse
             }
+
             LoggingAPIManager.logResponse(httpResponse, data: data)
 
             guard (200...299).contains(httpResponse.statusCode) else {
-                debugLog("❌ HTTP Error [\(httpResponse.statusCode)] for: \(urlRequest.url?.absoluteString ?? "")")
-                throw NetworkError.httpError(statusCode: httpResponse.statusCode)
+                throw NetworkError.httpError(statusCode: httpResponse.statusCode, data: data)
             }
 
-            do {
-                let decodedObject = try JSONDecoder().decode(T.self, from: data)
-                debugLog("✅ Successfully decoded \(String(describing: T.self))")
-              
-                return decodedObject
-            } catch {
-                debugLog("❌ Decoding Error for \(String(describing: T.self)): \(error.localizedDescription)")
-                throw NetworkError.decodingError
+            if T.self == EmptyResponse.self, data.isEmpty, let empty = EmptyResponse() as? T {
+                return empty
             }
-            
-        } catch let error as NetworkError {
-            throw error
+
+            return try decoder.decode(T.self, from: data)
         } catch {
-            debugLog("""
-            ❌ Network Request Failed
-               URL: \(urlRequest.url?.absoluteString ?? "Unknown")
-               Error: \(error.localizedDescription)
-            """)
-            throw error
+            LoggingAPIManager.logError(error, for: urlRequest)
+            throw NetworkError.map(error)
         }
     }
+
+    // MARK: - Default Configurations
+
+    static func makeDefaultSession(timeout: TimeInterval = 15) -> URLSession {
+        let config = URLSessionConfiguration.default
+        config.timeoutIntervalForRequest = timeout
+        config.timeoutIntervalForResource = timeout * 2
+        return URLSession(configuration: config)
+    }
+
+    static func makeDefaultDecoder() -> JSONDecoder {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        decoder.dateDecodingStrategy = .iso8601
+        return decoder
+    }
 }
-
-

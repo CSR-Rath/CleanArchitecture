@@ -9,26 +9,28 @@ import SwiftUI
 
 struct TabViewScreen: View {
     
-    private let profileViewModel: ProfileViewModel
-    private let homeViewModel: HomeViewModel
+    @StateObject private var profileVM: ProfileViewModel
+    @StateObject private var homeVM: HomeViewModel
     
     init() {
-        let networkClient = NetworkClient()
-        self.profileViewModel = ProfileDIContainer(networkClient: networkClient).makeProfileVM()
-        self.homeViewModel = HomeDIContainer(networkClient: networkClient).makeHomeVM()
+        _profileVM = StateObject(
+            wrappedValue: ProfileDIContainer().makeProfileVM()
+        )
+        _homeVM = StateObject(
+            wrappedValue: HomeDIContainer().makeHomeVM()
+        )
     }
-    
     
     var body: some View {
         
         TabView {
-            ProfileScreen(viewModel: profileViewModel)
+            ProfileScreen(viewModel: profileVM)
                 .tabItem {
                     Label("Profile", systemImage: "person")
                 }
                 .tag(0)
             
-            HomeScreen(viewModel: homeViewModel)
+            HomeScreen(viewModel: homeVM)
                 .tabItem {
                     Label("Feed", systemImage: "house")
                 }

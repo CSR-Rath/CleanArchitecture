@@ -103,18 +103,23 @@ struct RouteDestinationScreen: View {
     private func destination(for route: AppRouteScreen) -> some View {
         switch route {
         case .detail(let id):
-            DetailView(title: "Detail \(id)", navigation: navigationManager)
+            TransferScreen()
+//            DetailView(title: "Detail \(id)", navigation: navigationManager)
 
         case .profile(let userID):
-            DetailView(title: "Profile \(userID)", navigation: navigationManager)
+            TransferScreen()
+//            DetailView(title: "Profile \(userID)", navigation: navigationManager)
 
         case .orders:
-            DetailView(title: "Orders", navigation: navigationManager)
+            TransferScreen()
+//            DetailView(title: "Orders", navigation: navigationManager)
 
         case .settings:
-            DetailView(title: "Settings", navigation: navigationManager)
+            TransferScreen()
+//            DetailView(title: "Settings", navigation: navigationManager)
         case .tabBar:
-            TabViewScreen()
+            TransferScreen()
+//            TabViewScreen()
         }
     }
 }
