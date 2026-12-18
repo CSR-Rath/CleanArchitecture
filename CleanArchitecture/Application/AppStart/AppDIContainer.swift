@@ -11,11 +11,11 @@ final class AppDIContainer {
     private let profileContainer: ProfileDIContainer
 
     init(
-        homeContainer: HomeDIContainer = HomeDIContainer(),
-        profileContainer: ProfileDIContainer = ProfileDIContainer()
+        homeContainer: HomeDIContainer? = nil,
+        profileContainer: ProfileDIContainer? = nil
     ) {
-        self.homeContainer = homeContainer
-        self.profileContainer = profileContainer
+        self.homeContainer = homeContainer ?? HomeDIContainer()
+        self.profileContainer = profileContainer ?? ProfileDIContainer()
     }
 
     func makeHomeViewModel() -> HomeViewModel {
