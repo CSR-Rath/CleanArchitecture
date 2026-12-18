@@ -8,34 +8,14 @@ struct TodosScreen: View {
     }
 
     var body: some View {
-        Group {
-            switch viewModel.state {
-            case .idle:
-                todosContent
-            case .loading, .shimmerLoading:
-                ProgressView("Loading Todos...")
-                    .accessibilityIdentifier("todos_loading_view")
-            case .failed(let message):
-                UIStateMessageView(
-                    message: message,
-                    leftButton: nil,
-                    rightButton: ButtonInfo(title: "Retry") {
-                        Task {
-                            await viewModel.loadTodos()
-                        }
-                    },
-                    rightButtonAccessibilityIdentifier: "todos_retry_button"
-                )
-            case .failedAction(let message, let leftButton, let rightButton),
-                 .info(let message, let leftButton, let rightButton):
-                UIStateMessageView(
-                    message: message,
-                    leftButton: leftButton,
-                    rightButton: rightButton
-                )
-            }
+        BaseView(
+            title: "Todos",
+            showBack: false,
+            state: $viewModel.state,
+            loadingAccessibilityIdentifier: "todos_loading_view"
+        ) {
+            todosContent
         }
-        .navigationTitle("Todos")
         .task {
             await viewModel.loadTodos()
         }

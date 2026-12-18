@@ -4,7 +4,7 @@ import Combine
 @MainActor
 final class TodosViewModel: ObservableObject {
     @Published private(set) var todos: [Todo] = []
-    @Published private(set) var state: UIState = .idle
+    @Published var state: UIState = .idle
 
     private let getTodosUseCase: GetTodosUseCaseProtocol
 
@@ -20,7 +20,14 @@ final class TodosViewModel: ObservableObject {
             todos = try await getTodosUseCase.execute()
             state = .idle
         } catch {
-            state = .failed(error)
+            state = .failedAction(
+                error: error,
+                rightBtn: ButtonInfo(title: "Retry") { [weak self] in
+                    Task {
+                        await self?.loadTodos()
+                    }
+                }
+            )
         }
     }
 }

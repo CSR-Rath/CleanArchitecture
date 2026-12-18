@@ -20,7 +20,7 @@ final class HomePageObject: BasePageObject {
     }
 
     var retryButton: XCUIElement {
-        app.buttons["home_retry_button"]
+        app.alerts.buttons["Retry"]
     }
 
     func postTitle(id: Int) -> XCUIElement {

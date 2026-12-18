@@ -12,7 +12,7 @@ import Combine
 final class HomeViewModel: ObservableObject {
     
     @Published private(set) var items: [FeedItem] = []
-    @Published private(set) var state: UIState = .idle
+    @Published var state: UIState = .idle
 
     private let getFeedUseCase: GetFeedUseCaseProtocol
 
@@ -28,7 +28,14 @@ final class HomeViewModel: ObservableObject {
             items = try await getFeedUseCase.execute()
             state = .idle
         } catch {
-            state = .failed(error)
+            state = .failedAction(
+                error: error,
+                rightBtn: ButtonInfo(title: "Retry") { [weak self] in
+                    Task {
+                        await self?.loadFeed()
+                    }
+                }
+            )
         }
     }
 }

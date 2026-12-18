@@ -46,7 +46,12 @@ final class ViewModelTests: XCTestCase {
 
         await viewModel.loadFeed()
 
-        XCTAssertEqual(viewModel.state, .failed(message: "Request failed"))
+        guard case .failedAction(let message, _, let retryButton) = viewModel.state else {
+            return XCTFail("Expected a retryable failure state")
+        }
+        XCTAssertEqual(message, "Request failed")
+        XCTAssertEqual(retryButton.title, "Retry")
+        XCTAssertNotNil(retryButton.action)
     }
 
     func testProfileViewModelPublishesUserAfterSuccessfulLoad() async {
@@ -68,7 +73,12 @@ final class ViewModelTests: XCTestCase {
 
         await viewModel.loadProfile()
 
-        XCTAssertEqual(viewModel.state, .failed(message: "Request failed"))
+        guard case .failedAction(let message, _, let retryButton) = viewModel.state else {
+            return XCTFail("Expected a retryable failure state")
+        }
+        XCTAssertEqual(message, "Request failed")
+        XCTAssertEqual(retryButton.title, "Retry")
+        XCTAssertNotNil(retryButton.action)
     }
 
     func testTodosViewModelPublishesTodosAfterSuccessfulLoad() async {
@@ -81,6 +91,21 @@ final class ViewModelTests: XCTestCase {
 
         XCTAssertEqual(viewModel.todos, expectedTodos)
         XCTAssertEqual(viewModel.state, .idle)
+    }
+
+    func testTodosViewModelPublishesRetryableFailure() async {
+        let viewModel = TodosViewModel(
+            getTodosUseCase: StubGetTodosUseCase(result: .failure(testError))
+        )
+
+        await viewModel.loadTodos()
+
+        guard case .failedAction(let message, _, let retryButton) = viewModel.state else {
+            return XCTFail("Expected a retryable failure state")
+        }
+        XCTAssertEqual(message, "Request failed")
+        XCTAssertEqual(retryButton.title, "Retry")
+        XCTAssertNotNil(retryButton.action)
     }
 
     private var testError: NSError {

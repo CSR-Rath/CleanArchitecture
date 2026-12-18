@@ -25,7 +25,7 @@ struct ProfilePageObject {
     }
 
     var retryButton: XCUIElement {
-        app.buttons["profile_retry_button"]
+        app.alerts.buttons["Retry"]
     }
 
     var nameLabel: XCUIElement {

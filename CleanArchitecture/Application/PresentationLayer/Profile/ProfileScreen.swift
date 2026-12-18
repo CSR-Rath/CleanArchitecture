@@ -17,34 +17,14 @@ struct ProfileScreen: View {
     }
 
     var body: some View {
-        Group {
-            switch viewModel.state {
-            case .loading, .shimmerLoading:
-                ProgressView("Loading Profile...")
-                    .accessibilityIdentifier("profile_loading_view")
-            case .failed(let message):
-                UIStateMessageView(
-                    message: message,
-                    leftButton: nil,
-                    rightButton: ButtonInfo(title: "Retry") {
-                        Task {
-                            await viewModel.loadProfile(userId: userID)
-                        }
-                    },
-                    rightButtonAccessibilityIdentifier: "profile_retry_button"
-                )
-            case .failedAction(let message, let leftButton, let rightButton),
-                 .info(let message, let leftButton, let rightButton):
-                UIStateMessageView(
-                    message: message,
-                    leftButton: leftButton,
-                    rightButton: rightButton
-                )
-            case .idle:
-                profileContent
-            }
+        BaseView(
+            title: "Profile",
+            showBack: false,
+            state: $viewModel.state,
+            loadingAccessibilityIdentifier: "profile_loading_view"
+        ) {
+            profileContent
         }
-        .navigationTitle("Profile")
         .task {
             await viewModel.loadProfile(userId: userID)
         }

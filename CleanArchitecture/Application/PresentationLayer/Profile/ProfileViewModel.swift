@@ -11,7 +11,7 @@ import Combine
 @MainActor
 final class ProfileViewModel:  ObservableObject {
     
-    @Published private(set) var state: UIState = .idle
+    @Published var state: UIState = .idle
     @Published private(set) var user: User?
     
     
@@ -28,7 +28,14 @@ final class ProfileViewModel:  ObservableObject {
             user = try await getUserProfileUseCase.execute(userId: userId)
             state = .idle
         } catch {
-            state = .failed(error)
+            state = .failedAction(
+                error: error,
+                rightBtn: ButtonInfo(title: "Retry") { [weak self] in
+                    Task {
+                        await self?.loadProfile(userId: userId)
+                    }
+                }
+            )
         }
     }
 }

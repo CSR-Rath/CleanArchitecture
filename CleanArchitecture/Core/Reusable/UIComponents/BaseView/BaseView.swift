@@ -12,6 +12,7 @@ struct BaseView<Content: View>: View {
     private let title: String
     private let showBack: Bool
     private let titleDisplayMode: NavigationBarItem.TitleDisplayMode
+    private let loadingAccessibilityIdentifier: String
     @Binding private var state: UIState
     @ViewBuilder private let contentView: () -> Content
     
@@ -22,19 +23,21 @@ struct BaseView<Content: View>: View {
         showBack: Bool = true,
         titleDisplayMode: NavigationBarItem.TitleDisplayMode = .large,
         state: Binding<UIState> = .constant(.idle),
+        loadingAccessibilityIdentifier: String = "base_loading_view",
         
         @ViewBuilder content: @escaping () -> Content
     ) {
         self.title = title
         self.showBack = showBack
         self.titleDisplayMode = titleDisplayMode
+        self.loadingAccessibilityIdentifier = loadingAccessibilityIdentifier
         self._state = state
         self.contentView = content
     }
     
     var body: some View {
         ZStack {
-            Color.orange
+            Color(.systemBackground)
                 .ignoresSafeArea()
             
             contentView()
@@ -46,6 +49,7 @@ struct BaseView<Content: View>: View {
                     .ignoresSafeArea()
                 
                 ProgressView()
+                    .accessibilityIdentifier(loadingAccessibilityIdentifier)
                     .padding(20)
                     .background(Color(UIColor.systemBackground))
                     .cornerRadius(10)

@@ -15,34 +15,14 @@ struct HomeScreen: View {
     }
 
     var body: some View {
-        Group {
-            switch viewModel.state {
-            case .idle:
-                feedContent
-            case .loading, .shimmerLoading:
-                ProgressView("Loading Feed...")
-                    .accessibilityIdentifier("home_loading_view")
-            case .failed(let message):
-                UIStateMessageView(
-                    message: message,
-                    leftButton: nil,
-                    rightButton: ButtonInfo(title: "Retry") {
-                        Task {
-                            await viewModel.loadFeed()
-                        }
-                    },
-                    rightButtonAccessibilityIdentifier: "home_retry_button"
-                )
-            case .failedAction(let message, let leftButton, let rightButton),
-                 .info(let message, let leftButton, let rightButton):
-                UIStateMessageView(
-                    message: message,
-                    leftButton: leftButton,
-                    rightButton: rightButton
-                )
-            }
+        BaseView(
+            title: "Feed",
+            showBack: false,
+            state: $viewModel.state,
+            loadingAccessibilityIdentifier: "home_loading_view"
+        ) {
+            feedContent
         }
-        .navigationTitle("Feed")
         .task {
             await viewModel.loadFeed()
         }
