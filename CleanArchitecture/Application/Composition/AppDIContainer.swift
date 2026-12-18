@@ -9,13 +9,16 @@
 final class AppDIContainer {
     private let homeContainer: HomeDIContainer
     private let profileContainer: ProfileDIContainer
+    private let todosContainer: TodosDIContainer
 
     init(
         homeContainer: HomeDIContainer? = nil,
-        profileContainer: ProfileDIContainer? = nil
+        profileContainer: ProfileDIContainer? = nil,
+        todosContainer: TodosDIContainer? = nil
     ) {
         self.homeContainer = homeContainer ?? HomeDIContainer()
         self.profileContainer = profileContainer ?? ProfileDIContainer()
+        self.todosContainer = todosContainer ?? TodosDIContainer()
     }
 
     func makeHomeViewModel() -> HomeViewModel {
@@ -26,10 +29,19 @@ final class AppDIContainer {
         profileContainer.makeProfileViewModel()
     }
 
-    func makeTabViewModels() -> (profile: ProfileViewModel, home: HomeViewModel) {
+    func makeTodosViewModel() -> TodosViewModel {
+        todosContainer.makeTodosViewModel()
+    }
+
+    func makeTabViewModels() -> (
+        profile: ProfileViewModel,
+        home: HomeViewModel,
+        todos: TodosViewModel
+    ) {
         (
             profile: profileContainer.makeProfileViewModel(),
-            home: homeContainer.makeHomeViewModel()
+            home: homeContainer.makeHomeViewModel(),
+            todos: todosContainer.makeTodosViewModel()
         )
     }
 }

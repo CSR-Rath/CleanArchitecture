@@ -17,6 +17,14 @@ private struct StubGetUserProfileUseCase: GetUserProfileUseCaseProtocol {
     }
 }
 
+private struct StubGetTodosUseCase: GetTodosUseCaseProtocol {
+    let result: Result<[Todo], Error>
+
+    func execute() async throws -> [Todo] {
+        try result.get()
+    }
+}
+
 @MainActor
 final class ViewModelTests: XCTestCase {
     func testHomeViewModelPublishesFeedAfterSuccessfulLoad() async {
@@ -61,6 +69,18 @@ final class ViewModelTests: XCTestCase {
         await viewModel.loadProfile()
 
         XCTAssertEqual(viewModel.state, .failed(message: "Request failed"))
+    }
+
+    func testTodosViewModelPublishesTodosAfterSuccessfulLoad() async {
+        let expectedTodos = [Todo(id: 1, userId: 2, title: "Buy milk", completed: true)]
+        let viewModel = TodosViewModel(
+            getTodosUseCase: StubGetTodosUseCase(result: .success(expectedTodos))
+        )
+
+        await viewModel.loadTodos()
+
+        XCTAssertEqual(viewModel.todos, expectedTodos)
+        XCTAssertEqual(viewModel.state, .idle)
     }
 
     private var testError: NSError {

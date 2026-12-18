@@ -52,4 +52,17 @@ final class RepositoryTests: XCTestCase {
 
         XCTAssertEqual(user, User(id: 7, name: "Test User", email: "test@example.com"))
     }
+
+    func testTodoRepositoryMapsDecodedResponses() async throws {
+        let responseData = Data(
+            #"[{"id":1,"userId":2,"title":"Buy milk","completed":true}]"#.utf8
+        )
+        let repository = TodoRepositoryImpl(
+            networkClient: StubNetworkClient(responseData: responseData)
+        )
+
+        let todos = try await repository.getTodos()
+
+        XCTAssertEqual(todos, [Todo(id: 1, userId: 2, title: "Buy milk", completed: true)])
+    }
 }

@@ -12,11 +12,13 @@ struct TabViewScreen: View {
     
     @StateObject private var profileVM: ProfileViewModel
     @StateObject private var homeVM: HomeViewModel
+    @StateObject private var todosVM: TodosViewModel
     
     init(appDIContainer: AppDIContainer) {
         let viewModels = appDIContainer.makeTabViewModels()
         _profileVM = StateObject(wrappedValue: viewModels.profile)
         _homeVM = StateObject(wrappedValue: viewModels.home)
+        _todosVM = StateObject(wrappedValue: viewModels.todos)
     }
     
     var body: some View {
@@ -33,6 +35,12 @@ struct TabViewScreen: View {
                     Label("Feed", systemImage: "house")
                 }
                 .tag(1)
+
+            TodosScreen(viewModel: todosVM)
+                .tabItem {
+                    Label("Todos", systemImage: "checklist")
+                }
+                .tag(2)
         }
     }
 }

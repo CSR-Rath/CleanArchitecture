@@ -12,6 +12,7 @@ import Foundation
 enum APIEndpoint {
     case posts
     case users(id: String)
+    case todos
 
     var path: String {
         switch self {
@@ -19,6 +20,8 @@ enum APIEndpoint {
             return "/posts"
         case .users(let id):
             return "/users/\(id)"
+        case .todos:
+            return "/todos"
         }
     }
 }
