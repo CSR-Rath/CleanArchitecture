@@ -1,5 +1,5 @@
 //
-//  LoggingAPIManager.swift
+//  NetworkLogger.swift
 //  CleanArchitecture
 //
 //  Created by Sophearath.chhan on 10/27/26.
@@ -10,7 +10,7 @@ import os
 
 // MARK: - Logging Helpers
 
-enum LoggingAPIManager {
+enum NetworkLogger {
     private static let logger = Logger(
         subsystem: Bundle.main.bundleIdentifier ?? "com.cleanarchitecture.app",
         category: "API"

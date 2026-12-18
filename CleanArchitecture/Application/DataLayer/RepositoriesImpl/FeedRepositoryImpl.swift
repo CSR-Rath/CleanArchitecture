@@ -15,7 +15,7 @@ final class FeedRepositoryImpl: FeedRepositoryProtocol {
     }
 
     func getFeed() async throws -> [FeedItem] {
-        let request = try BuildRequest.makeRequest(path: .posts)
+        let request = try RequestBuilder.makeRequest(path: .posts)
         let dtos: [FeedItemDTO] = try await networkClient.request(request)
         return dtos.map(FeedMapper.mapToDomain)
     }

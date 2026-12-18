@@ -1,5 +1,5 @@
 //
-//  debugLog.swift
+//  DebugLog.swift
 //  CleanArchitecture
 //
 //  Created by Sophearath.chhan on 10/27/26.

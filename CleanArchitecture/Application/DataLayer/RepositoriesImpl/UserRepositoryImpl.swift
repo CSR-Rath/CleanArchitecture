@@ -15,7 +15,7 @@ final class UserRepositoryImpl: UserRepositoryProtocol {
     }
 
     func getUser(id: Int) async throws -> User {
-        let request = try BuildRequest.makeRequest(path: .users(id: "\(id)"))
+        let request = try RequestBuilder.makeRequest(path: .users(id: "\(id)"))
         let dto: UserDTO = try await networkClient.request(request)
         return UserMapper.mapToDomain(dto)
     }
