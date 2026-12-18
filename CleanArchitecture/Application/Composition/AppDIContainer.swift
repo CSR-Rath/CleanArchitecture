@@ -7,19 +7,9 @@
 
 @MainActor
 final class AppDIContainer {
-    private let homeContainer: HomeDIContainer
-    private let profileContainer: ProfileDIContainer
-    private let todosContainer: TodosDIContainer
-
-    init(
-        homeContainer: HomeDIContainer? = nil,
-        profileContainer: ProfileDIContainer? = nil,
-        todosContainer: TodosDIContainer? = nil
-    ) {
-        self.homeContainer = homeContainer ?? HomeDIContainer()
-        self.profileContainer = profileContainer ?? ProfileDIContainer()
-        self.todosContainer = todosContainer ?? TodosDIContainer()
-    }
+    private lazy var homeContainer = HomeDIContainer()
+    private lazy var profileContainer = ProfileDIContainer()
+    private lazy var todosContainer = TodosDIContainer()
 
     func makeHomeViewModel() -> HomeViewModel {
         homeContainer.makeHomeViewModel()
