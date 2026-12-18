@@ -18,13 +18,14 @@ final class AppRootManager: ObservableObject {
     @Published private(set) var root: AppRoot
 
    private init() {
-        if ProcessInfo.processInfo.arguments.contains("-UI_TESTING") {
-            root = .main
-            return
-        }
-
-        let savedRoot = UserDefaults.standard.string(forKey: rootKey)
-        root = savedRoot.flatMap(AppRoot.init(rawValue:)) ?? .splash
+//        if ProcessInfo.processInfo.arguments.contains("-UI_TESTING") {
+//            root = .main
+//            return
+//        }
+//
+//        let savedRoot = UserDefaults.standard.string(forKey: rootKey)
+//        root = savedRoot.flatMap(AppRoot.init(rawValue:)) ?? .splash
+       root = .main
     }
 
     func setRoot(_ newRoot: AppRoot) {

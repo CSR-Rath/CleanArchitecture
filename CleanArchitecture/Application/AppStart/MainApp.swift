@@ -12,9 +12,6 @@ struct MainApp: App {
     private let appDIContainer = AppDIContainer()
     
     // MARK: - Connect to AppDelegate
-//    @UIApplicationDelegateAdaptor(AppDelegate.self)
-//    private var appDelegate
-    
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     
     var body: some Scene {

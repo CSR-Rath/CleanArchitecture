@@ -30,7 +30,7 @@ struct RouteDestinationScreen: View {
                 loginView
 
             case .main:
-                mainView
+                TabViewScreen(appDIContainer: appDIContainer)
             }
         }
         .animation(.easeInOut, value: appRootManager.root)
