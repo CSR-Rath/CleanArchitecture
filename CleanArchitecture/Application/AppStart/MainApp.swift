@@ -9,6 +9,7 @@ import SwiftUI
 
 @main
 struct MainApp: App {
+    private let appDIContainer = AppDIContainer()
     
     // MARK: - Connect to AppDelegate
 //    @UIApplicationDelegateAdaptor(AppDelegate.self)
@@ -18,7 +19,7 @@ struct MainApp: App {
     
     var body: some Scene {
         WindowGroup {
-            RouteDestinationScreen()
+            RouteDestinationScreen(appDIContainer: appDIContainer)
         }
     }
 }

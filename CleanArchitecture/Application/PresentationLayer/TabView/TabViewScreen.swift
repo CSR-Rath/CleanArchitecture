@@ -13,13 +13,10 @@ struct TabViewScreen: View {
     @StateObject private var profileVM: ProfileViewModel
     @StateObject private var homeVM: HomeViewModel
     
-    init() {
-        _profileVM = StateObject(
-            wrappedValue: ProfileDIContainer().makeProfileViewModel()
-        )
-        _homeVM = StateObject(
-            wrappedValue: HomeDIContainer().makeHomeViewModel()
-        )
+    init(appDIContainer: AppDIContainer) {
+        let viewModels = appDIContainer.makeTabViewModels()
+        _profileVM = StateObject(wrappedValue: viewModels.profile)
+        _homeVM = StateObject(wrappedValue: viewModels.home)
     }
     
     var body: some View {

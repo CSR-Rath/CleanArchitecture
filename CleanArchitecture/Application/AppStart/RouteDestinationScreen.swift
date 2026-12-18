@@ -13,6 +13,11 @@ struct RouteDestinationScreen: View {
     @StateObject private var appRootManager = AppRootManager.shared
     @StateObject private var navigationManager = NavigationManager.shared
     @AppStorage("appearance.darkMode") private var isDarkModeEnabled = false
+    private let appDIContainer: AppDIContainer
+
+    init(appDIContainer: AppDIContainer) {
+        self.appDIContainer = appDIContainer
+    }
     
 
     var body: some View {
@@ -123,7 +128,7 @@ struct RouteDestinationScreen: View {
 
         case .profile(let userID):
             ProfileScreen(
-                viewModel: ProfileDIContainer().makeProfileViewModel(),
+                viewModel: appDIContainer.makeProfileViewModel(),
                 userID: userID
             )
 
@@ -134,7 +139,7 @@ struct RouteDestinationScreen: View {
             SettingsScreen()
 
         case .tabBar:
-            TabViewScreen()
+            TabViewScreen(appDIContainer: appDIContainer)
 
         case .transferDemo:
             TransferScreen()
