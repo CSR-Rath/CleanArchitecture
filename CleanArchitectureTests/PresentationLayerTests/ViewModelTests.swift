@@ -1,0 +1,73 @@
+import XCTest
+@testable import CleanArchitecture
+
+private struct StubGetFeedUseCase: GetFeedUseCaseProtocol {
+    let result: Result<[FeedItem], Error>
+
+    func execute() async throws -> [FeedItem] {
+        try result.get()
+    }
+}
+
+private struct StubGetUserProfileUseCase: GetUserProfileUseCaseProtocol {
+    let result: Result<User, Error>
+
+    func execute(userId: Int) async throws -> User {
+        try result.get()
+    }
+}
+
+@MainActor
+final class ViewModelTests: XCTestCase {
+    func testHomeViewModelPublishesFeedAfterSuccessfulLoad() async {
+        let expectedItems = [FeedItem(id: 1, userId: 2, title: "Title", body: "Body")]
+        let viewModel = HomeViewModel(
+            getFeedUseCase: StubGetFeedUseCase(result: .success(expectedItems))
+        )
+
+        await viewModel.loadFeed()
+
+        XCTAssertEqual(viewModel.items, expectedItems)
+        XCTAssertEqual(viewModel.state, .idle)
+    }
+
+    func testHomeViewModelPublishesFailureAfterFailedLoad() async {
+        let viewModel = HomeViewModel(
+            getFeedUseCase: StubGetFeedUseCase(result: .failure(testError))
+        )
+
+        await viewModel.loadFeed()
+
+        XCTAssertEqual(viewModel.state, .failed(message: "Request failed"))
+    }
+
+    func testProfileViewModelPublishesUserAfterSuccessfulLoad() async {
+        let expectedUser = User(id: 7, name: "Test User", email: "test@example.com")
+        let viewModel = ProfileViewModel(
+            getUserProfileUseCase: StubGetUserProfileUseCase(result: .success(expectedUser))
+        )
+
+        await viewModel.loadProfile(userId: expectedUser.id)
+
+        XCTAssertEqual(viewModel.user, expectedUser)
+        XCTAssertEqual(viewModel.state, .idle)
+    }
+
+    func testProfileViewModelPublishesFailureAfterFailedLoad() async {
+        let viewModel = ProfileViewModel(
+            getUserProfileUseCase: StubGetUserProfileUseCase(result: .failure(testError))
+        )
+
+        await viewModel.loadProfile()
+
+        XCTAssertEqual(viewModel.state, .failed(message: "Request failed"))
+    }
+
+    private var testError: NSError {
+        NSError(
+            domain: "ViewModelTests",
+            code: 1,
+            userInfo: [NSLocalizedDescriptionKey: "Request failed"]
+        )
+    }
+}

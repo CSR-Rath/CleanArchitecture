@@ -12,13 +12,15 @@ final class HomeUITests: BaseUITestCase {
     func testFeedDisplaysSuccessfully() {
         let homePage = HomePageObject(app: app)
 
-//        XCTAssertTrue(
-//            homePage.waitForFeedToLoad(timeout: 5),
-//            "Expected feed list to appear within 5 seconds"
-//        )
+        homePage.openFeed()
 
         XCTAssertTrue(
-            homePage.postTitle(id: 1).exists,
+            homePage.waitForFeedToLoad(timeout: 10),
+            "Expected feed list to appear within 10 seconds"
+        )
+
+        XCTAssertTrue(
+            homePage.postTitle(id: 1).waitForExistence(timeout: 10),
             "Expected post title with ID 1 to be visible"
         )
     }

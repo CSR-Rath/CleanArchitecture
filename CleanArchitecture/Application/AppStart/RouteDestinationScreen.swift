@@ -68,8 +68,13 @@ struct RouteDestinationScreen: View {
                     .font(.largeTitle.bold())
 
                 Button("Open Profile") {
-                    navigationManager.push(.profile(userID: "123"))
+                    navigationManager.push(.profile(userID: 123))
                 }
+
+                Button("Open Feed and Profile") {
+                    navigationManager.push(.tabBar)
+                }
+                .accessibilityIdentifier("open_feed_and_profile")
 
                 Button("Open Orders") {
                     navigationManager.push(.orders)
@@ -107,7 +112,10 @@ struct RouteDestinationScreen: View {
 //            DetailView(title: "Detail \(id)", navigation: navigationManager)
 
         case .profile(let userID):
-            TransferScreen()
+            ProfileScreen(
+                viewModel: ProfileDIContainer().makeProfileVM(),
+                userID: userID
+            )
 //            DetailView(title: "Profile \(userID)", navigation: navigationManager)
 
         case .orders:
@@ -118,8 +126,7 @@ struct RouteDestinationScreen: View {
             TransferScreen()
 //            DetailView(title: "Settings", navigation: navigationManager)
         case .tabBar:
-            TransferScreen()
-//            TabViewScreen()
+            TabViewScreen()
         }
     }
 }

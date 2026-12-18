@@ -36,4 +36,9 @@ final class HomePageObject: BasePageObject {
     func tapRetry() {
         retryButton.tap()
     }
+
+    func openFeed() {
+        app.buttons["open_feed_and_profile"].tap()
+        app.tabBars.buttons["Feed"].tap()
+    }
 }

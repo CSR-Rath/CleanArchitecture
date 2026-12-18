@@ -9,7 +9,7 @@ import Foundation
 
 enum AppRouteScreen: Hashable {
     case detail(id: Int)
-    case profile(userID: String)
+    case profile(userID: Int)
     case orders
     case settings
     case tabBar

@@ -45,4 +45,9 @@ struct ProfilePageObject {
     func tapRetry() {
         retryButton.tap()
     }
+
+    func openProfile() {
+        app.buttons["open_feed_and_profile"].tap()
+        app.tabBars.buttons["Profile"].tap()
+    }
 }

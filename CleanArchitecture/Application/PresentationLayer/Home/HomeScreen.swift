@@ -9,52 +9,70 @@ import SwiftUI
 
 struct HomeScreen: View {
     @ObservedObject private var viewModel: HomeViewModel
-    
+
     init(viewModel: HomeViewModel) {
         self.viewModel = viewModel
     }
-    
+
     var body: some View {
-        VStack {
-            
-            Text("content")
-            
-            if viewModel.isLoading {
+        Group {
+            switch viewModel.state {
+            case .idle:
+                feedContent
+            case .loading, .shimmerLoading:
                 ProgressView("Loading Feed...")
-                    .background(Color.red)
-                // .accessibilityIdentifier(AccessibilityID.Home.loadingView)
-            } else if let error = viewModel.errorMessage {
-                VStack(spacing: 12) {
-                    Text("Error: \(error)")
-                    // .accessibilityIdentifier(AccessibilityID.Home.errorText)
-                        .foregroundColor(.red)
-                    Button("Retry") {
-                        Task { await viewModel.loadFeed() }
-                    }
-                    .buttonStyle(.borderedProminent)
-                }
-            } else {
-                
-                List(viewModel.items) { item in
-                    VStack(alignment: .leading, spacing: 6) {
-                        
-                        Text("\(1). \(item.title)")
-                            .font(.headline)
-                        
-                        Text(item.body)
-                            .font(.subheadline)
-                            .foregroundStyle(.orange)
-                    }
-                    
-                    
-                }
-                
+                    .accessibilityIdentifier("home_loading_view")
+            case .failed(let message), .failedAction(let message, _, _):
+                errorView(message)
+            case .info(let message, _, _):
+                Text(message)
+                    .padding()
             }
         }
-        .onAppear(){
-            Task{
-                await viewModel.loadFeed()
-            }
+        .navigationTitle("Feed")
+        .task {
+            await viewModel.loadFeed()
         }
+    }
+
+    @ViewBuilder
+    private var feedContent: some View {
+        if viewModel.items.isEmpty {
+            VStack(spacing: 8) {
+                Image(systemName: "tray")
+                    .font(.largeTitle)
+                Text("No feed items yet")
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            List(viewModel.items) { item in
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(item.title)
+                        .font(.headline)
+                        .accessibilityIdentifier("home_post_title_\(item.id)")
+                    Text(item.body)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .accessibilityIdentifier("home_feed_list")
+        }
+    }
+
+    private func errorView(_ message: String) -> some View {
+        VStack(spacing: 12) {
+            Text(message)
+                .foregroundStyle(.red)
+                .multilineTextAlignment(.center)
+            Button("Retry") {
+                Task {
+                    await viewModel.loadFeed()
+                }
+            }
+            .buttonStyle(.borderedProminent)
+            .accessibilityIdentifier("home_retry_button")
+        }
+        .padding()
     }
 }

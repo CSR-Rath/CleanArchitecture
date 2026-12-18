@@ -11,7 +11,7 @@ import Combine
 @MainActor
 final class ProfileViewModel:  ObservableObject {
     
-    @Published var state: UIState = .idle
+    @Published private(set) var state: UIState = .idle
     @Published private(set) var user: User?
     
     
@@ -22,13 +22,13 @@ final class ProfileViewModel:  ObservableObject {
     }
 
     func loadProfile(userId: Int = 1) async {
-     
+        guard state != .loading else { return }
         state = .loading
         do {
             user = try await getUserProfileUseCase.execute(userId: userId)
             state = .idle
         } catch {
-//            state = .failed(error.localizedDescription)
+            state = .failed(error)
         }
     }
 }

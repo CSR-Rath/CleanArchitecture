@@ -11,29 +11,24 @@ import Combine
 @MainActor
 final class HomeViewModel: ObservableObject {
     
-    // private(set) Can modify inside the class
     @Published private(set) var items: [FeedItem] = []
-    @Published private(set) var isLoading: Bool = false
-    @Published private(set) var errorMessage: String?
-    
-    @Published var isUIStateView : UIState = .idle
+    @Published private(set) var state: UIState = .idle
 
     private let getFeedUseCase: GetFeedUseCaseProtocol
 
     init(getFeedUseCase: GetFeedUseCaseProtocol) {
         self.getFeedUseCase = getFeedUseCase
-        
     }
 
     func loadFeed() async {
-        
-        isUIStateView = .loading
-        
+        guard state != .loading else { return }
+        state = .loading
+
         do {
             items = try await getFeedUseCase.execute()
-            isUIStateView = .idle
+            state = .idle
         } catch {
-            isUIStateView = .failed(error)
+            state = .failed(error)
         }
     }
 }

@@ -11,13 +11,13 @@ import XCTest
 final class ProfileUITests: BaseUITestCase {
 
     func testProfileDetailsDisplaySuccessfully() {
-        // Navigate to Profile Tab if needed (e.g., app.tabBars.buttons["Profile"].tap())
         let profilePage = ProfilePageObject(app: app)
+        profilePage.openProfile()
 
-//        XCTAssertTrue(
-//            profilePage.waitForProfileToLoad(timeout: 5),
-//            "Expected profile details list to appear within 5 seconds"
-//        )
+        XCTAssertTrue(
+            profilePage.waitForProfileToLoad(timeout: 10),
+            "Expected profile details list to appear within 10 seconds"
+        )
 
         XCTAssertTrue(
             profilePage.nameLabel.exists,
