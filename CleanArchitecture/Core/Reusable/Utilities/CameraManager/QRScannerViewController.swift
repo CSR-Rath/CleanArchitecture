@@ -335,7 +335,7 @@ struct QRScannerView: UIViewControllerRepresentable {
 }
 
 
-struct QRScannerSwiftUIView: View {
+struct QRScannerDemoView: View {
     @State private var showScanner = false
     @State private var scannedCode: String?
 

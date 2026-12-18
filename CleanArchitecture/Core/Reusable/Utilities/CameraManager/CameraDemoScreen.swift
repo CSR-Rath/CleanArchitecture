@@ -1,5 +1,5 @@
 //
-//  CameraScreen.swift
+//  CameraDemoScreen.swift
 //  CleanArchitecture
 //
 //  Created by Sophearath.chhan on 10/6/26.
@@ -8,7 +8,7 @@
 import SwiftUI
 import AVFoundation
 
-struct CameraDemoView: View {
+struct CameraDemoScreen: View {
     @StateObject private var camera = CameraManager()
     @State private var photo: UIImage?
 
@@ -83,7 +83,7 @@ struct CameraDemoView: View {
 
 import UIKit
 
-final class QRDemoViewController: UIViewController {
+final class QRScannerDemoViewController: UIViewController {
 
     private let scanButton = UIButton(type: .system)
     private let resultLabel = UILabel()
@@ -129,7 +129,7 @@ final class QRDemoViewController: UIViewController {
     }
 }
 
-extension QRDemoViewController: QRScannerDelegate {
+extension QRScannerDemoViewController: QRScannerDelegate {
     func qrScanner(_ scanner: QRScannerViewController, didScan code: String) {
         scanner.dismiss(animated: true) { [weak self] in
             self?.resultLabel.text = code

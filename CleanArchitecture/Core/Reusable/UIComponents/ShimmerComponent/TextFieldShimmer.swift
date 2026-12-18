@@ -42,7 +42,7 @@ struct TextFieldShimmer: View {
 }
 
 
-struct TexFieldListShimmer: View {
+struct TextFieldListShimmer: View {
     let count: Int
     
     init(count: Int = 3) {

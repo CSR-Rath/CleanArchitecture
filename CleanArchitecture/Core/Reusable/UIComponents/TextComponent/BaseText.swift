@@ -52,7 +52,7 @@ struct BaseText: View {
 
 // MARK: - Usage Example
 
-struct ContentView: View {
+struct BaseTextDemo: View {
     @ObservedObject private var languageManager = LanguageManager.shared
 
     var body: some View {
@@ -82,7 +82,7 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView()
+    BaseTextDemo()
 }
 
 

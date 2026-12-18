@@ -51,11 +51,11 @@ extension View {
     }
 }
 
-struct DemoShimmer: View {
+struct ShimmerDemo: View {
     var body: some View {
         
         VStack(spacing: 20){
-            TexFieldListShimmer()
+            TextFieldListShimmer()
             
             TextShimmer(height: 20)
             
@@ -71,7 +71,7 @@ struct DemoShimmer: View {
     ZStack{
         Color.backgroundColor
             .ignoresSafeArea()
-        DemoShimmer()
+        ShimmerDemo()
     }
 }
 
