@@ -8,9 +8,15 @@ import SwiftUI
 struct DualSIMScreen: View {
     @State private var activeRadioServices: [CellularRadioService] = []
     @State private var isDemoModeEnabled = false
+    @State private var selectedServiceIdentifier: String?
 
     private var displayedServices: [CellularRadioService] {
         isDemoModeEnabled ? Self.demoServices : activeRadioServices
+    }
+
+    private var selectedService: CellularRadioService? {
+        displayedServices.first { $0.serviceIdentifier == selectedServiceIdentifier }
+            ?? displayedServices.first
     }
 
     private static let demoServices = [
@@ -25,29 +31,26 @@ struct DualSIMScreen: View {
     ]
 
     var body: some View {
-        NavigationStack {
-            List {
+        NavigationSplitView {
+            List(selection: $selectedServiceIdentifier) {
                 Section("Testing") {
                     Toggle("Use two-SIM demo data", isOn: $isDemoModeEnabled)
                         .accessibilityIdentifier("dual_sim_demo_toggle")
-                    Text("Demo data is for previewing this screen only. iOS exposes active radio services here, not the device's carrier or complete SIM inventory.")
+                    Text("Demo data is for preview only. iOS exposes active radio services, not complete SIM inventory.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
 
                 Section("Device Status") {
-                    statusRow(
-                        title: "Multiple active services",
-                        value: displayedServices.count > 1 ? "Detected" : "Not confirmed",
-                        systemImage: displayedServices.count > 1 ? "checkmark.circle.fill" : "questionmark.circle.fill",
-                        tint: displayedServices.count > 1 ? .green : .orange
+                    Label(
+                        displayedServices.count > 1 ? "Multiple active services" : "Multiple services not confirmed",
+                        systemImage: displayedServices.count > 1 ? "checkmark.circle.fill" : "questionmark.circle"
                     )
+                    .foregroundStyle(displayedServices.count > 1 ? Color.green : Color.secondary)
 
-                    statusRow(
-                        title: "Active radio services",
-                        value: "\(displayedServices.count)",
-                        systemImage: "simcard",
-                        tint: .blue
+                    Label(
+                        "\(displayedServices.count) active radio services",
+                        systemImage: "simcard"
                     )
 
                     if isDemoModeEnabled {
@@ -59,69 +62,74 @@ struct DualSIMScreen: View {
 
                 Section("Active Radio Services") {
                     if displayedServices.isEmpty {
-                        HStack(spacing: 12) {
-                            Image(systemName: "antenna.radiowaves.left.and.right.slash")
-                                .foregroundStyle(.secondary)
-                            Text("No active radio services reported")
-                                .foregroundStyle(.secondary)
-                        }
-                        .padding(.vertical, 4)
+                        Text("No active radio services reported")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
                     } else {
-                        ForEach(Array(displayedServices.enumerated()), id: \.element.serviceIdentifier) { index, service in
-                            VStack(alignment: .leading, spacing: 8) {
-                                HStack {
-                                    Label("Cellular service \(index + 1)", systemImage: "simcard")
-                                        .font(.headline)
-                                    Spacer()
-                                    Text("Active")
-                                        .font(.caption.bold())
-                                        .foregroundStyle(.secondary)
-                                }
-
-                                detailRow(title: "Service ID", value: service.serviceIdentifier)
-                                detailRow(title: "Radio technology", value: service.radioAccessTechnology)
-                            }
-                            .padding(.vertical, 6)
+                        ForEach(displayedServices, id: \.serviceIdentifier) { service in
+                            Label(
+                                serviceTitle(for: service),
+                                systemImage: "simcard"
+                            )
+                            .tag(service.serviceIdentifier)
+                            .accessibilityIdentifier("dual_sim_service_\(service.serviceIdentifier)")
                         }
                     }
                 }
             }
+            .listStyle(.sidebar)
             .navigationTitle("Dual SIM")
             .toolbar {
-                Button {
-                    refreshServices()
-                } label: {
+                Button(action: refreshServices) {
                     Label("Refresh", systemImage: "arrow.clockwise")
                 }
             }
+        } detail: {
+            serviceDetail
         }
-        .onAppear {
-            refreshServices()
+        .navigationSplitViewStyle(.balanced)
+        .onAppear(perform: refreshServices)
+    }
+
+    @ViewBuilder
+    private var serviceDetail: some View {
+        if let service = selectedService {
+            Form {
+                Section("Service") {
+                    LabeledContent("Name", value: serviceTitle(for: service))
+                    LabeledContent("Service ID", value: service.serviceIdentifier)
+                    LabeledContent("Radio technology", value: service.radioAccessTechnology)
+                }
+
+                Section {
+                    Text("This reports an active cellular radio service, not the complete list of SIMs installed on the device.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .navigationTitle(serviceTitle(for: service))
+            .accessibilityIdentifier("dual_sim_service_detail")
+        } else {
+            VStack(spacing: 12) {
+                Image(systemName: "simcard")
+                    .font(.largeTitle)
+                    .foregroundStyle(.secondary)
+                Text("No active radio services")
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .navigationTitle("Service Details")
         }
+    }
+
+    private func serviceTitle(for service: CellularRadioService) -> String {
+        guard let index = displayedServices.firstIndex(where: { $0.serviceIdentifier == service.serviceIdentifier }) else {
+            return "Cellular Service"
+        }
+        return "SIM \(index + 1)"
     }
 
     private func refreshServices() {
         activeRadioServices = DualSIMManager.shared.activeRadioServices
-    }
-
-    private func statusRow(title: String, value: String, systemImage: String, tint: Color) -> some View {
-        HStack {
-            Label(title, systemImage: systemImage)
-                .foregroundStyle(tint)
-            Spacer()
-            Text(value)
-                .foregroundStyle(.secondary)
-        }
-    }
-
-    private func detailRow(title: String, value: String?) -> some View {
-        HStack {
-            Text(title)
-                .foregroundStyle(.secondary)
-            Spacer()
-            Text(value.flatMap { $0.isEmpty ? nil : $0 } ?? "Unavailable")
-                .multilineTextAlignment(.trailing)
-        }
-        .font(.caption)
     }
 }

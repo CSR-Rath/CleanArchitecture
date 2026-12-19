@@ -48,6 +48,12 @@ struct TabViewScreen: View {
                     Label("Dual SIM", systemImage: "simcard.2")
                 }
                 .tag(3)
+
+            BaseViewDemoScreen()
+                .tabItem {
+                    Label("BaseView", systemImage: "rectangle.stack")
+                }
+                .tag(4)
             #endif
         }
     }

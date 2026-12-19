@@ -14,7 +14,6 @@ private struct CustomToolbarModifier<Leading: View, Trailing: View>: ViewModifie
     
     func body(content: Content) -> some View {
         content
-            .navigationBarTitleDisplayMode(.inline)
             .navigationBarBackButtonHidden(true)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

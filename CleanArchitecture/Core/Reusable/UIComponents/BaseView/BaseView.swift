@@ -59,6 +59,9 @@ struct BaseView<Content: View>: View {
         .onChange(of: state) { newState in
             checkForAlerts(from: newState)
         }
+        .onAppear {
+            checkForAlerts(from: state)
+        }
         .alert(item: $alertData) { alert in
             if let leftBtn = alert.leftBtn {
                 return Alert(
