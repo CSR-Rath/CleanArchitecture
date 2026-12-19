@@ -54,6 +54,12 @@ struct TabViewScreen: View {
                     Label("BaseView", systemImage: "rectangle.stack")
                 }
                 .tag(4)
+
+            ActivationDuoScreen(onContinue: {}, onBack: {})
+                .tabItem {
+                    Label("Duo Demo", systemImage: "rectangle.split.2x1")
+                }
+                .tag(5)
             #endif
         }
     }

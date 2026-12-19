@@ -54,19 +54,15 @@ struct RouteDestinationScreen: View {
     }
 
     private var loginView: some View {
-        VStack(spacing: 20) {
-            Text("Login")
-                .font(.largeTitle.bold())
-
-            Text("Authentication is not connected. Continue in demo mode.")
-                .multilineTextAlignment(.center)
-
-            Button("Continue in demo mode") {
+        ActivationDuoScreen(
+            onContinue: {
                 navigationManager.popToRoot()
                 appRootManager.setRoot(.main)
+            },
+            onBack: {
+                appRootManager.setRoot(.splash)
             }
-            .buttonStyle(.borderedProminent)
-        }
+        )
     }
 
     private var mainView: some View {
