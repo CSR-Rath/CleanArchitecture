@@ -41,6 +41,14 @@ struct TabViewScreen: View {
                     Label("Todos", systemImage: "checklist")
                 }
                 .tag(2)
+
+            #if DEBUG
+            DualSIMScreen()
+                .tabItem {
+                    Label("Dual SIM", systemImage: "simcard.2")
+                }
+                .tag(3)
+            #endif
         }
     }
 }
