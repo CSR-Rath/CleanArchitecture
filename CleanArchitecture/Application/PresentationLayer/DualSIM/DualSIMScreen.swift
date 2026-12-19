@@ -6,30 +6,21 @@
 import SwiftUI
 
 struct DualSIMScreen: View {
-    @State private var subscriptions: [CellularSubscription] = []
-    @State private var observationToken: UUID?
+    @State private var activeRadioServices: [CellularRadioService] = []
     @State private var isDemoModeEnabled = false
 
-    private var displayedSubscriptions: [CellularSubscription] {
-        isDemoModeEnabled ? Self.demoSubscriptions : subscriptions
+    private var displayedServices: [CellularRadioService] {
+        isDemoModeEnabled ? Self.demoServices : activeRadioServices
     }
 
-    private static let demoSubscriptions = [
-        CellularSubscription(
+    private static let demoServices = [
+        CellularRadioService(
             serviceIdentifier: "demo-sim-1",
-            carrierName: "Demo Carrier One",
-            mobileCountryCode: "310",
-            mobileNetworkCode: "260",
-            isoCountryCode: "us",
-            allowsVOIP: true
+            radioAccessTechnology: "LTE (demo)"
         ),
-        CellularSubscription(
+        CellularRadioService(
             serviceIdentifier: "demo-sim-2",
-            carrierName: "Demo Carrier Two",
-            mobileCountryCode: "234",
-            mobileNetworkCode: "15",
-            isoCountryCode: "gb",
-            allowsVOIP: true
+            radioAccessTechnology: "5G (demo)"
         )
     ]
 
@@ -39,22 +30,22 @@ struct DualSIMScreen: View {
                 Section("Testing") {
                     Toggle("Use two-SIM demo data", isOn: $isDemoModeEnabled)
                         .accessibilityIdentifier("dual_sim_demo_toggle")
-                    Text("Demo data is for previewing this screen only. It does not represent your device's SIM configuration.")
+                    Text("Demo data is for previewing this screen only. iOS exposes active radio services here, not the device's carrier or complete SIM inventory.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
 
                 Section("Device Status") {
                     statusRow(
-                        title: "Dual SIM",
-                        value: displayedSubscriptions.count > 1 ? "Detected" : "Not detected",
-                        systemImage: displayedSubscriptions.count > 1 ? "checkmark.circle.fill" : "xmark.circle.fill",
-                        tint: displayedSubscriptions.count > 1 ? .green : .orange
+                        title: "Multiple active services",
+                        value: displayedServices.count > 1 ? "Detected" : "Not confirmed",
+                        systemImage: displayedServices.count > 1 ? "checkmark.circle.fill" : "questionmark.circle.fill",
+                        tint: displayedServices.count > 1 ? .green : .orange
                     )
 
                     statusRow(
-                        title: "Active subscriptions",
-                        value: "\(displayedSubscriptions.count)",
+                        title: "Active radio services",
+                        value: "\(displayedServices.count)",
                         systemImage: "simcard",
                         tint: .blue
                     )
@@ -66,32 +57,29 @@ struct DualSIMScreen: View {
                     }
                 }
 
-                Section("Subscriptions") {
-                    if displayedSubscriptions.isEmpty {
+                Section("Active Radio Services") {
+                    if displayedServices.isEmpty {
                         HStack(spacing: 12) {
                             Image(systemName: "antenna.radiowaves.left.and.right.slash")
                                 .foregroundStyle(.secondary)
-                            Text("No active carrier subscription found")
+                            Text("No active radio services reported")
                                 .foregroundStyle(.secondary)
                         }
                         .padding(.vertical, 4)
                     } else {
-                        ForEach(Array(displayedSubscriptions.enumerated()), id: \.element.serviceIdentifier) { index, subscription in
+                        ForEach(Array(displayedServices.enumerated()), id: \.element.serviceIdentifier) { index, service in
                             VStack(alignment: .leading, spacing: 8) {
                                 HStack {
-                                    Label(subscription.carrierName ?? "Unknown carrier", systemImage: "simcard")
+                                    Label("Cellular service \(index + 1)", systemImage: "simcard")
                                         .font(.headline)
                                     Spacer()
-                                    Text("SIM \(index + 1)")
+                                    Text("Active")
                                         .font(.caption.bold())
                                         .foregroundStyle(.secondary)
                                 }
 
-                                detailRow(title: "Service ID", value: subscription.serviceIdentifier)
-                                detailRow(title: "Country", value: subscription.isoCountryCode)
-                                detailRow(title: "MCC", value: subscription.mobileCountryCode)
-                                detailRow(title: "MNC", value: subscription.mobileNetworkCode)
-                                detailRow(title: "VOIP", value: subscription.allowsVOIP ? "Supported" : "Not supported")
+                                detailRow(title: "Service ID", value: service.serviceIdentifier)
+                                detailRow(title: "Radio technology", value: service.radioAccessTechnology)
                             }
                             .padding(.vertical, 6)
                         }
@@ -101,23 +89,19 @@ struct DualSIMScreen: View {
             .navigationTitle("Dual SIM")
             .toolbar {
                 Button {
-                    subscriptions = DualSIMManager.shared.subscriptions
+                    refreshServices()
                 } label: {
                     Label("Refresh", systemImage: "arrow.clockwise")
                 }
             }
         }
         .onAppear {
-            subscriptions = DualSIMManager.shared.subscriptions
-            observationToken = DualSIMManager.shared.observeSubscriptions { updatedSubscriptions in
-                subscriptions = updatedSubscriptions
-            }
+            refreshServices()
         }
-        .onDisappear {
-            if let observationToken {
-                DualSIMManager.shared.stopObserving(observationToken)
-            }
-        }
+    }
+
+    private func refreshServices() {
+        activeRadioServices = DualSIMManager.shared.activeRadioServices
     }
 
     private func statusRow(title: String, value: String, systemImage: String, tint: Color) -> some View {
