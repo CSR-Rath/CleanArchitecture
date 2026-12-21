@@ -9,10 +9,6 @@
 final class ProfileDIContainer {
     private let repository: UserRepositoryProtocol
 
-    init() {
-        self.repository = UserRepositoryImpl()
-    }
-
     init(repository: UserRepositoryProtocol) {
         self.repository = repository
     }

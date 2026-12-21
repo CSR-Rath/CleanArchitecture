@@ -9,10 +9,6 @@
 final class HomeDIContainer {
     private let repository: FeedRepositoryProtocol
 
-    init() {
-        self.repository = FeedRepositoryImpl()
-    }
-
     init(repository: FeedRepositoryProtocol) {
         self.repository = repository
     }

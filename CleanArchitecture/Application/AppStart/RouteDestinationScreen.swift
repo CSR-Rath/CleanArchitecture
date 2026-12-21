@@ -30,7 +30,11 @@ struct RouteDestinationScreen: View {
                 loginView
 
             case .main:
-                TabViewScreen(appDIContainer: appDIContainer)
+                if ProcessInfo.processInfo.arguments.contains("-UI_TESTING") {
+                    mainView
+                } else {
+                    TabViewScreen(appDIContainer: appDIContainer)
+                }
             }
         }
         .animation(.easeInOut, value: appRootManager.root)
