@@ -5,6 +5,8 @@
 //  Created by GitHub Copilot on 12/18/26.
 //
 
+import Foundation
+
 @MainActor
 final class AppDIContainer {
     private let homeContainer: HomeDIContainer

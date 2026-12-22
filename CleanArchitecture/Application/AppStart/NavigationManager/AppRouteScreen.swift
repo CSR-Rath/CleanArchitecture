@@ -12,6 +12,5 @@ enum AppRouteScreen: Hashable {
     case profile(userID: Int)
     case orders
     case settings
-    case tabBar
     case transferDemo
 }

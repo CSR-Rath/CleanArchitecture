@@ -42,25 +42,27 @@ struct TabViewScreen: View {
                 }
                 .tag(2)
 
-            #if DEBUG
-            DualSIMScreen()
-                .tabItem {
-                    Label("Dual SIM", systemImage: "simcard.2")
-                }
-                .tag(3)
-
-            BaseViewDemoScreen()
-                .tabItem {
-                    Label("BaseView", systemImage: "rectangle.stack")
-                }
-                .tag(4)
-
-            ActivationDuoScreen(onContinue: {}, onBack: {})
-                .tabItem {
-                    Label("Duo Demo", systemImage: "rectangle.split.2x1")
-                }
-                .tag(5)
-            #endif
+//            #if DEBUG
+//
+//            BaseViewDemoScreen()
+//                .tabItem {
+//                    Label("BaseView", systemImage: "rectangle.stack")
+//                }
+//                .tag(4)
+//
+//            #endif
         }
+//        .toolbar {
+////            Button( AppRootManager.shared.setRoot(.login)) {
+////                Text("Hello")
+////            }
+////            Button("Hello") {
+////                AppRootManager.shared.setRoot(.login)
+////            }
+//            
+////            Button {
+////                AppRootManager.shared.setRoot(.login)
+////            }
+//        }
     }
 }

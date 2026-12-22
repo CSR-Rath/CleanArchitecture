@@ -19,11 +19,14 @@ struct ProfileScreen: View {
     var body: some View {
         BaseView(
             title: "Profile",
-            showBack: false,
             state: $viewModel.state,
             loadingAccessibilityIdentifier: "profile_loading_view"
         ) {
             profileContent
+            
+            Button("Hello") {
+                AppRootManager.shared.setRoot(.login)
+            }
         }
         .task {
             await viewModel.loadProfile(userId: userID)

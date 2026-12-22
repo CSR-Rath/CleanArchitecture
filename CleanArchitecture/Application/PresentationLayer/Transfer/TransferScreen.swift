@@ -13,7 +13,7 @@ struct TransferScreen: View {
 
     var body: some View {
         BaseView(title: "Transfer Demo", state: $viewModel.state) {
-            ScreenLayoutView(
+            ScreenContainer(
                 header: {
                     HStack {
                         Text("Demo recipient: \(viewModel.recipientName)")
