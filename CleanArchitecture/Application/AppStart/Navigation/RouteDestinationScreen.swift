@@ -21,7 +21,12 @@ struct RouteDestinationScreen: View {
     
 
     var body: some View {
-        NavigationStack(path: $navigation.path) {
+        DualPaneStack(
+            path: $navigation.path,
+            isEnabled: appRootManager.root != .splash,
+            onLayoutChange: { navigation.isDualPane = $0 },
+            onStateChange: { navigation.duoState = $0 },
+            rootView :{
             Group {
                 switch appRootManager.root {
                 case .splash:
@@ -32,10 +37,22 @@ struct RouteDestinationScreen: View {
                     TabViewScreen(appDIContainer: appDIContainer)
                 }
             }
-            .navigationDestination(for: AppRouteScreen.self) { route in  // inside the stack
-                destination(for: route)
+        },placeholderView:{
+            ZStack {
+                Color.orange.ignoresSafeArea()
+                switch appRootManager.root {
+                case .login:
+                    Text("Select an item: login")
+                        .foregroundStyle(.secondary)
+                case .tabbar:
+                    Text("Select an item: tabbar")
+                case .splash:
+                    Text("Select an item: splash")
+                }
             }
-        }
+        },destinationView: { route in
+            destination(for: route)
+        })
         .environmentObject(AppRootManager.shared)
         .environmentObject(AppNavigation.shared)
         .preferredColorScheme(isDarkModeEnabled ? .dark : nil)
@@ -62,48 +79,40 @@ struct RouteDestinationScreen: View {
         mainView
     }
 
+
     private var mainView: some View {
-//        NavigationStack(path: $navigation.path) {
+        ScrollView {
             VStack(spacing: 16) {
-                Text("Home Screen")
-                    .font(.largeTitle.bold())
+                Text("Duo state: \(String(describing: navigation.duoState))")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
 
-                Button("Open Profile") {
-                    navigation.push(.profile(userID: 123))
-                }
-
-
-                Button("Open Orders") {
-                    navigation.push(.orders)
-                }
-                .accessibilityIdentifier("open_orders")
-
-                Button("Open Settings") {
-                    navigation.push(.settings)
-                }
-                .accessibilityIdentifier("open_settings")
-
-                Button("Open Detail") {
-                    navigation.push(.detail(id: 1001))
-                }
-                .accessibilityIdentifier("open_detail")
-
-                Button("Open Transfer Demo") {
-                    navigation.push(.transferDemo)
-                }
-                .accessibilityIdentifier("open_transfer_demo")
+                Button("Open Profile") { navigation.open(.profile(userID: 123)) }
+                Button("Open Orders") { navigation.open(.orders) }
+                    .accessibilityIdentifier("open_orders")
+                Button("Open Settings") { navigation.open(.settings) }
+                    .accessibilityIdentifier("open_settings")
+                Button("Open Detail") { navigation.open(.detail(id: 1001)) }
+                    .accessibilityIdentifier("open_detail")
+                Button("Open Transfer Demo") { navigation.open(.transferDemo) }
+                    .accessibilityIdentifier("open_transfer_demo")
+                Button("Open Accounts") { navigation.open(.accounts) }
+                    .accessibilityIdentifier("open_accounts")
+                Button("Open Cards") { navigation.open(.cards) }
+                    .accessibilityIdentifier("open_cards")
+                Button("Open Notifications") { navigation.open(.notifications) }
+                    .accessibilityIdentifier("open_notifications")
 
                 Divider()
 
-                Button("Logout") {
-                    appRootManager.setRoot(.login)
-                }
-                .foregroundStyle(.red)
+                Button("Logout") { appRootManager.setRoot(.login) }
+                    .foregroundStyle(.red)
             }
-            .buttonStyle(.bordered)
-            .navigationTitle("Home")
-       
-//        }
+            .frame(maxWidth: .infinity)
+            .padding()
+        }
+        .buttonStyle(.bordered)
+        .navigationTitle("Home")
     }
 
     @ViewBuilder
@@ -126,6 +135,18 @@ struct RouteDestinationScreen: View {
 
         case .transferDemo:
             TransferScreen()
+
+        case .accounts:
+            AccountsDemoScreen()
+
+        case .accountDetail(let name):
+            AccountDetailDemoScreen(name: name)
+
+        case .cards:
+            CardsDemoScreen()
+
+        case .notifications:
+            NotificationsDemoScreen()
         }
     }
 }

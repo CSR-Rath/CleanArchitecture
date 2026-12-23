@@ -13,4 +13,8 @@ enum AppRouteScreen: Hashable {
     case orders
     case settings
     case transferDemo
+    case accounts
+    case accountDetail(name: String)
+    case cards
+    case notifications
 }

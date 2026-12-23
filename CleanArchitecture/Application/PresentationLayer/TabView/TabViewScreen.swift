@@ -52,6 +52,7 @@ struct TabViewScreen: View {
 //
 //            #endif
         }
+        .navigationTitle("Profile")
 //        .toolbar {
 ////            Button( AppRootManager.shared.setRoot(.login)) {
 ////                Text("Hello")

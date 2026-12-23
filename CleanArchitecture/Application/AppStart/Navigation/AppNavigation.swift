@@ -17,6 +17,13 @@ final class AppNavigation: ObservableObject {
     
     // Use [AppRouteScreen] instead of NavigationPath to allow route inspection
     @Published var path: [AppRouteScreen] = []
+    @Published var isDualPane = false
+    @Published var duoState: DuoScreenState = .notSupported
+
+    /// For the root screen's buttons: in dual pane, replace the right side.
+    func open(_ route: AppRouteScreen) {
+        if isDualPane { path = [route] } else { path.append(route) }
+    }
 
     func push(_ route: AppRouteScreen) {
         path.append(route)

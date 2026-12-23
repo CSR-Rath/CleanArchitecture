@@ -101,17 +101,18 @@ extension View {
         color: Color = .primary,
         onPop: (() -> Void)? = nil
     ) -> some View {
-        modifier(
-            ActionToolbarModifier(
-                showBack: showBack,
-                backIcon: icon,
-                onPop: onPop,
-                showClose: false,
-                closeIcon: "",
-                onDismiss: nil,
-                color: color
-            )
-        )
+        GlassBackButton(action: onPop)
+//        modifier(
+//            ActionToolbarModifier(
+//                showBack: showBack,
+//                backIcon: icon,
+//                onPop: onPop,
+//                showClose: false,
+//                closeIcon: "",
+//                onDismiss: nil,
+//                color: color
+//            )
+//        )
     }
     
     /// Close button on the right (dismisses modal/sheet by default, or calls `onDismiss`).

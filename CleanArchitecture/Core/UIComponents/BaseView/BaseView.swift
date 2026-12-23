@@ -7,32 +7,59 @@
 
 import SwiftUI
 
+// MARK: - Handle icons
+enum IconBar{
+    case back
+    case close
+    case none
+}
+
+// MARK: - Alert Model
+private struct AlertData: Identifiable {
+    let id = UUID()
+    let title: String
+    let message: String
+    let leftBtn: ButtonInfo?
+    let rightBtn: ButtonInfo?
+}
+
+
 struct BaseView<Content: View>: View {
     
+    @Environment(\.dismiss) private var dismiss
+    
+    private let iconBar: IconBar
     private let title: String
-    private let showBack: Bool
     private let titleDisplayMode: NavigationBarItem.TitleDisplayMode
     private let loadingAccessibilityIdentifier: String
     @Binding private var state: UIState
+    var onBack: (() -> Void)?
+    var onClose: (() -> Void)?
     @ViewBuilder private let contentView: () -> Content
+    
     
     @State private var alertData: AlertData?
     
     init(
         fileID: String = #fileID,
+        iconBar: IconBar = .back,
         title: String = "",
-        showBack: Bool = true,
+        titleColor: Color = .black,
         titleDisplayMode: NavigationBarItem.TitleDisplayMode = .large,
         state: Binding<UIState> = .constant(.idle),
         loadingAccessibilityIdentifier: String = "base_loading_view",
+        onBack: (() -> Void)? = nil,
+        onClose: (() -> Void)? = nil,
         @ViewBuilder content: @escaping () -> Content,
        
     ) {
         self.title = title
-        self.showBack = showBack
+        self.iconBar = iconBar
         self.titleDisplayMode = titleDisplayMode
         self.loadingAccessibilityIdentifier = loadingAccessibilityIdentifier
         self._state = state
+        self.onBack = onBack
+        self.onClose = onClose
         self.contentView = content
         
         debugLog( "===> FileName:\(fileID)")
@@ -58,9 +85,67 @@ struct BaseView<Content: View>: View {
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(titleDisplayMode)
         .navigationBarBackButtonHidden(true)
-        .toolbarBack(showBack: showBack)
+        .toolbar {
+            
+            ToolbarItem(placement: .navigationBarLeading) {
+                buttonItemLeading
+            }
+            
+            ToolbarItem(placement: .principal) {
+                buttonItemLeading
+            }
+            
+            ToolbarItem(placement: .navigationBarTrailing) {
+                buttonItemLeading
+            }
+        }
+    }
+    
+
+
+    @ViewBuilder
+    private var buttonItemLeading: some View {
+        //        if #available(iOS 26.0, *) {  }
+        switch iconBar {
+        case .back:
+            navigationButton(
+                image: "ic_back_nav",
+                action: {
+                    onBack?() ?? dismiss()
+                }
+            )
+
+        case .close:
+            navigationButton(
+                image: "ic_close_nav",
+                action: {
+                    onClose?() ?? dismiss()
+                }
+            )
+
+        case .none:
+            EmptyView()
+        }
+    }
+
+    @ViewBuilder
+    private func navigationButton(
+        image: String,
+        action: (() -> Void)?
+    ) -> some View {
+        Button {
+            action?()
+        } label: {
+            Image(image)
+                .renderingMode(.template)
+//                .foregroundStyle(titleColor)
+                .frame(width: 44, height: 44)
+                .contentShape(Circle())
+        }
+        .disabled(action == nil)
     }
 }
+
 
 // MARK: Alert action view
 private extension BaseView {
@@ -193,11 +278,3 @@ private extension BaseView {
     }
 }
 
-// MARK: - Alert Model
-private struct AlertData: Identifiable {
-    let id = UUID()
-    let title: String
-    let message: String
-    let leftBtn: ButtonInfo?
-    let rightBtn: ButtonInfo?
-}
